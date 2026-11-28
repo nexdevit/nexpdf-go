@@ -1,3 +1,3 @@
-module github.com/denerFernandes/nexpdf-go
+module github.com/nexdevit/nexpdf-go
 
 go 1.21

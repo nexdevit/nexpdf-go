@@ -1,9 +1,10 @@
-# NexPDF for Go (`github.com/denerFernandes/nexpdf-go`)
+# NexPDF for Go (`github.com/nexdevit/nexpdf-go`)
 
 > This repository holds the open-source (MIT) bindings of **NexPDF**, a commercial PDF SDK.
 > The NexPDF engine it calls is proprietary and distributed separately as binaries; viewing works
-> without a key, and every other feature needs a NexPDF license key. Synced from the NexPDF source
-> tree at commit `f43c339`.
+> without a key, and every other feature needs a NexPDF license key. The engine for each release is
+> attached to this repository's [Releases](../../releases). Synced from the NexPDF source tree at
+> commit `1fafee2`.
 
 
 The NexPDF engine for Go through cgo. All 121 functions of the C ABI
@@ -33,7 +34,7 @@ Linking the static `libnexpdf_ffi.a` instead gives a binary with no run-time dep
 ## Quick start
 
 ```go
-import nexpdf "github.com/denerFernandes/nexpdf-go"
+import nexpdf "github.com/nexdevit/nexpdf-go"
 
 key, _ := os.ReadFile("license.xml")
 if _, err := nexpdf.ActivateLicense(string(key), "server", "com.acme.app"); err != nil {
