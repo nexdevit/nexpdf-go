@@ -1,0 +1,19 @@
+# Build output
+build/
+dist/
+bin/
+obj/
+.gradle/
+node_modules/
+vendor/
+__pycache__/
+*.egg-info/
+.build/
+.swiftpm/
+# Native engine binaries are distributed separately, not committed
+lib/*.so
+lib/*.dylib
+lib/*.dll
+lib/*.a
+*.xcframework/
+wasm/*.wasm
