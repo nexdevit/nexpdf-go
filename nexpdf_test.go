@@ -136,3 +136,58 @@ func env(name, fallback string) string {
 	}
 	return fallback
 }
+
+func TestIsLicensedParsesModules(t *testing.T) {
+	status := `{"state":"unlicensed","modules":["viewer"],"watermark":true}`
+	for _, m := range []string{"unlicensed", "state", "watermark"} {
+		if statusHasModule(status, m) {
+			t.Fatalf("%q must not count as a module", m)
+		}
+	}
+	if !statusHasModule(status, "viewer") {
+		t.Fatal("viewer")
+	}
+	if statusHasModule(`{"state":"licensed","licensee":"editor","modules":["viewer"]}`, "editor") {
+		t.Fatal("licensee name matched as a module")
+	}
+	if statusHasModule("not json", "viewer") {
+		t.Fatal("bad json")
+	}
+	if IsLicensed("unlicensed") {
+		t.Fatal(`IsLicensed("unlicensed")`)
+	}
+}
+
+func TestZipRouting(t *testing.T) {
+	_, here, _, _ := runtime.Caller(0)
+	read := func(name string) []byte {
+		b, err := os.ReadFile(filepath.Join(filepath.Dir(here), "tests/fixtures", name))
+		must(t, err)
+		return b
+	}
+	for name, want := range map[string]bool{"book.epub": true, "comic.cbz": true, "office.docx": false, "sample.pdf": false} {
+		if got := isEbookZip(read(name)); got != want {
+			t.Errorf("isEbookZip(%s) = %v", name, got)
+		}
+	}
+	if os.Getenv("NEXPDF_LICENSE") == "" {
+		t.Skip("set NEXPDF_LICENSE to open the e-books (conversion module)")
+	}
+	key := os.Getenv("NEXPDF_LICENSE")
+	if b, err := os.ReadFile(key); err == nil {
+		key = string(b)
+	}
+	if _, err := ActivateLicense(key, env("NEXPDF_PLATFORM", "server"), env("NEXPDF_APP_ID", "sdk-tests")); err != nil {
+		t.Fatal(err)
+	}
+	for name, pages := range map[string]int32{"book.epub": 1, "comic.cbz": 2} {
+		doc, err := OpenBytes(read(name))
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if n, _ := doc.PageCount(); n < pages {
+			t.Errorf("%s: %d pages", name, n)
+		}
+		doc.Close()
+	}
+}

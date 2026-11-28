@@ -20,6 +20,7 @@ import "C"
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -77,14 +78,34 @@ func ActivateLicense(keyOrXML, platform, appID string) (int32, error) {
 // security, redaction, signatures, conversion, ocr, standards).
 func IsLicensed(module string) bool {
 	s, err := LicenseStatusJSON()
-	return err == nil && bytes.Contains([]byte(s), []byte(`"`+module+`"`))
+	return err == nil && statusHasModule(s, module)
 }
 
-// OpenBytes opens a PDF (or a JPEG/PNG/TIFF picture) from bytes; Word, Excel and PowerPoint files
-// are converted. A non-empty password opens encrypted files.
+// statusHasModule reports whether the license status JSON lists module in its "modules" array.
+func statusHasModule(statusJSON, module string) bool {
+	var st struct {
+		Modules []string `json:"modules"`
+	}
+	if json.Unmarshal([]byte(statusJSON), &st) != nil {
+		return false
+	}
+	for _, m := range st.Modules {
+		if m == module {
+			return true
+		}
+	}
+	return false
+}
+
+// OpenBytes opens a PDF (or a JPEG/PNG/TIFF picture) from bytes; Word, Excel and PowerPoint files,
+// EPUB / FictionBook / XPS books and CBZ comics are converted. A non-empty password opens
+// encrypted files.
 func OpenBytes(data []byte, password ...string) (*Document, error) {
 	if len(password) > 0 && password[0] != "" {
 		return OpenBytesWithPassword(data, password[0])
+	}
+	if isEbookZip(data) {
+		return OpenEbook(data)
 	}
 	if bytes.HasPrefix(data, []byte("PK\x03\x04")) {
 		return OpenOffice(data)

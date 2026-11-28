@@ -4,28 +4,30 @@
 > The NexPDF engine it calls is proprietary and distributed separately as binaries; viewing works
 > without a key, and every other feature needs a NexPDF license key. The engine for each release is
 > attached to this repository's [Releases](../../releases). Synced from the NexPDF source tree at
-> commit `6b89202`.
+> commit `9ac53e8`.
 
 
 The NexPDF engine for Go through cgo. All 121 functions of the C ABI
-(`crates/nexpdf-ffi/include/nexpdf.h`) are available, generated from the header by
+(`nexpdf.h`) are available, generated from the header by
 `scripts/gen_sdks.py` into `generated.go`: those that take a document are methods of `*Document`,
 the rest are package functions. Options and results are the same JSON strings as in every NexPDF
 SDK. Names follow Go style (`ToHTML`, `SearchJSON`, `SignPAdES`).
 
 ## Native library
 
-```bash
-cargo build --release -p nexpdf-ffi
-```
-
-The cgo directives compile against `crates/nexpdf-ffi/include` and link `target/release` of this
-repository, with an rpath to it. Elsewhere, point cgo at your copy:
+Download `nexpdf-ffi-<version>-<platform>` (`.tar.gz`, or `.zip` on Windows) from the
+[Releases](https://github.com/nexdevit/nexpdf-go/releases) of `nexdevit/nexpdf-go` and unpack it, for
+example to `/opt/nexpdf`. The C header ships with this module, so only the linker needs to know where
+the library is:
 
 ```bash
-export CGO_CFLAGS="-I/opt/nexpdf/include"
 export CGO_LDFLAGS="-L/opt/nexpdf/lib -Wl,-rpath,/opt/nexpdf/lib"
+go get github.com/nexdevit/nexpdf-go
 ```
+
+In a clone of this repository you can instead put the library in `./lib`; the cgo directives link it
+from there with an rpath to it. (In the NexPDF source tree they use `target/release` after
+`cargo build --release -p nexpdf-ffi`.)
 
 Linking the static `libnexpdf_ffi.a` instead gives a binary with no run-time dependency (add
 `-framework Security -framework CoreFoundation` on macOS, `-lpthread -ldl -lm` on Linux).
@@ -71,7 +73,7 @@ report, err := nexpdf.VerifySignaturesJSON(signedBytes)
 ## Tests
 
 ```bash
-cd sdks/go && go test ./...
+go test ./...
 ```
 
 The licensed half runs when `NEXPDF_LICENSE` holds a key or license.xml path (platform
