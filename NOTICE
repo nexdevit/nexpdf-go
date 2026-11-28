@@ -1,0 +1,5 @@
+This license covers the source code in this repository (the language bindings,
+viewer components and examples). The NexPDF engine they call -- libnexpdf_ffi,
+NexPdfCore.xcframework, the Android libraries and the WebAssembly module -- is
+proprietary software distributed separately under the NexPDF license terms;
+features beyond viewing need a NexPDF license key.
