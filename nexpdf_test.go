@@ -93,11 +93,24 @@ func TestEndToEnd(t *testing.T) {
 	if n, _ := doc.PageCount(); n != 3 {
 		t.Fatalf("pages = %d", n)
 	}
-	_, err = doc.SetMetadata("Relatório SDK", "", "", "")
+	_, err = doc.SetMetadata(String("Relatório SDK"), nil, nil, nil)
 	must(t, err)
 	meta, _ := doc.MetadataJSON()
 	if !strings.Contains(meta, "Relatório SDK") {
 		t.Fatal(meta)
+	}
+	// nil keeps a field, String("") clears it (BIND-04).
+	_, err = doc.SetMetadata(nil, String("Autora"), nil, nil)
+	must(t, err)
+	meta, _ = doc.MetadataJSON()
+	if !strings.Contains(meta, "Relatório SDK") || !strings.Contains(meta, "Autora") {
+		t.Fatalf("nil must keep the title: %s", meta)
+	}
+	_, err = doc.SetMetadata(String(""), nil, nil, nil)
+	must(t, err)
+	meta, _ = doc.MetadataJSON()
+	if strings.Contains(meta, "Relatório SDK") || !strings.Contains(meta, "Autora") {
+		t.Fatalf("String(\"\") must clear only the title: %s", meta)
 	}
 	if n, err := doc.AddWatermark("DRAFT"); err != nil || n != 1 {
 		t.Fatalf("watermark: %d %v", n, err)
@@ -190,4 +203,24 @@ func TestZipRouting(t *testing.T) {
 		}
 		doc.Close()
 	}
+}
+
+// The three string conventions of the generated code: "" as NULL, a real empty string, and *string.
+func TestStringConventions(t *testing.T) {
+	if p := cstr(""); p != nil {
+		t.Fatal(`cstr("") must be NULL`)
+	}
+	p := cstrEmpty("")
+	if p == nil {
+		t.Fatal(`cstrEmpty("") must be a real empty string`)
+	}
+	freeStr(p)
+	if cstrOpt(nil) != nil {
+		t.Fatal("nil must be NULL")
+	}
+	q := cstrOpt(String(""))
+	if q == nil {
+		t.Fatal(`String("") must be a real empty string`)
+	}
+	freeStr(q)
 }

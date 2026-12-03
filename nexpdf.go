@@ -101,14 +101,15 @@ func statusHasModule(statusJSON, module string) bool {
 // EPUB / FictionBook / XPS books and CBZ comics are converted. A non-empty password opens
 // encrypted files.
 func OpenBytes(data []byte, password ...string) (*Document, error) {
-	if len(password) > 0 && password[0] != "" {
-		return OpenBytesWithPassword(data, password[0])
-	}
+	// Office files, books and comics are converted; they carry no PDF password.
 	if isEbookZip(data) {
 		return OpenEbook(data)
 	}
 	if bytes.HasPrefix(data, []byte("PK\x03\x04")) {
 		return OpenOffice(data)
+	}
+	if len(password) > 0 && password[0] != "" {
+		return OpenBytesWithPassword(data, password[0])
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -177,11 +178,34 @@ func failure() error {
 	return &Error{Message: "call failed"}
 }
 
+// cstr turns "" into NULL: for the parameters where the engine treats NULL and "" alike (the
+// STRING_PARAMS table in scripts/gen_sdks.py says which).
 func cstr(s string) *C.char {
 	if s == "" {
 		return nil
 	}
 	return C.CString(s)
+}
+
+// cstrEmpty always returns a real C string, "" included: for parameters where NULL is an error or
+// "" is rejected, so the engine's own message reaches the caller.
+func cstrEmpty(s string) *C.char {
+	return C.CString(s)
+}
+
+// cstrOpt is for parameters where NULL means "absent" and "" is a value of its own: nil is NULL, a
+// pointer to "" is the empty string.
+func cstrOpt(s *string) *C.char {
+	if s == nil {
+		return nil
+	}
+	return C.CString(*s)
+}
+
+// String returns a pointer to s, for the optional string parameters (SetMetadata, AddBates,
+// SignPAdES, ...): nil leaves the parameter absent, String("") passes an empty string.
+func String(s string) *string {
+	return &s
 }
 
 func freeStr(p *C.char) {

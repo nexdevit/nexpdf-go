@@ -4,7 +4,7 @@
 > The NexPDF engine it calls is proprietary and distributed separately as binaries; viewing works
 > without a key, and every other feature needs a NexPDF license key. The engine for each release is
 > attached to this repository's [Releases](../../releases). Synced from the NexPDF source tree at
-> commit `9ac53e8`.
+> commit `b61e37f`.
 
 
 The NexPDF engine for Go through cgo. All 121 functions of the C ABI
@@ -62,13 +62,28 @@ report, err := nexpdf.VerifySignaturesJSON(signedBytes)
 - Calls return `(value, error)`; errors are `*nexpdf.Error` with the engine's message and, from
   `ActivateLicense`, the negative `Code`. Each call locks its OS thread for the duration, so the
   engine's per-thread error is always the one of that call.
-- `""` passes NULL for string parameters (the C default, e.g. "keep" in `SetMetadata`); byte
-  buffers are `[]byte` and page lists `[]uint32`.
+- String parameters follow what the engine does with NULL versus `""`, parameter by parameter
+  (the `STRING_PARAMS` table in `scripts/gen_sdks.py`): where both behave alike `""` is passed as
+  NULL; where NULL is an error or `""` is rejected a real empty string is passed, so the engine's
+  message reaches you. Where NULL means "absent" and `""` is a value of its own the parameter is a
+  `*string`: `nil` is absent, `nexpdf.String("")` is the empty string. These are `SetMetadata`
+  (nil keeps a field, `String("")` clears it), `AddBates` (nil is the default prefix `"DOC-"`,
+  `String("")` is no prefix), `SignPAdES` (`reason`, `location`), `ExportFormFDF` /
+  `ExportFormXFDF` (`pdfName`) and `RemovePassword`. Byte buffers are `[]byte` and page lists
+  `[]uint32`.
 - `Close` frees a document at once; a finalizer frees an unreachable one. Methods of a closed
   document return an error. A `*Document` is not safe for concurrent use; `Copy` gives an
   independent one.
 - Without a license the SDK is view-only and renders carry a watermark; `LicenseStatusJSON` and
   `IsLicensed("forms")` tell what is unlocked.
+
+## Changes
+
+- **1.1 (breaking):** `SetMetadata`, `AddBates`, `SignPAdES` (`reason`, `location`), `ExportFormFDF`,
+  `ExportFormXFDF` and `RemovePassword` take `*string` for the parameters where "absent" and `""` mean
+  different things: pass `nil` for absent and `nexpdf.String("")` for the empty string (before, `""`
+  was NULL, which made it impossible to clear a metadata field). `RequestTimeout` and
+  `StreamIdleTimeout` are new `SyncOptions` (120 s and 45 s by default).
 
 ## Tests
 
@@ -78,3 +93,35 @@ go test ./...
 
 The licensed half runs when `NEXPDF_LICENSE` holds a key or license.xml path (platform
 `$NEXPDF_PLATFORM`, default `server`; app id `$NEXPDF_APP_ID`, default `sdk-tests`).
+
+## Collaboration sync
+
+`NewSync(doc, SyncOptions{URL, ClientID, Name, Color, Token, Since, FlushInterval, ReconnectDelay,
+Transport})` keeps a `*Document` (or any `SyncEngine`) in sync with a NexPDF WebViewer server
+(`crates/nexpdf-annot/SYNC.md`): WebSocket (`/api/sync/ws`, a built-in RFC 6455 client, `ws://` and
+`wss://`), falling back to SSE + POST when the socket never reaches `hello`; `SyncWebSocket` /
+`SyncSSE` force one. `Connect(ctx)` returns once online and the client reconnects by itself (1 s
+doubling to 30 s; never after 401, 402, 403 or 404). `Flush(ctx)` pushes the local changes (every
+second by default; `FlushInterval: NoAutoFlush` = only on `Flush`), `SetPresence`, `Peers`,
+`DownloadDocument` (sets `Seq` from `X-Sync-Seq`), `Attach`, `Close`, and the callbacks `OnRemote`,
+`OnPushed`, `OnConflict`, `OnPresence`, `OnStatus`, `OnReload`, `OnError`. Edit the document inside
+`s.WithEngine(func() { … })` so that no remote change is applied at the same time.
+
+```go
+s, err := nexpdf.NewSync(doc, nexpdf.SyncOptions{URL: "https://host/s/<id>", Name: "Ana", Token: token})
+err = s.Connect(ctx)
+s.WithEngine(func() { doc.RotatePage(0, 90) })
+res, err := s.Flush(ctx)
+```
+
+## Time-stamp authority callback
+
+`SetTsaCallback(func(request []byte) ([]byte, error))` gives NexPDF a TSA of your own (an HSM, an
+authenticated TSA): it receives the DER RFC 3161 request and returns the DER response. It is used when
+no `"tsa_url"` is given, by `AddDocumentTimestamp(Bytes)` and by `SignPKCS12` /
+`CompleteExternalSignature` with `"level"` B-T, B-LT or B-LTA. An error or a panic fails that call
+with "TSA callback failed (code N)". `ClearTsaCallback()` unregisters it.
+
+Sync and TSA tests: `scripts/sync-e2e.sh go` (unit tests and the real engine against a server);
+`NEXPDF_LICENSE=licensing/webviewer-trial.key NEXPDF_APP_ID=nexpdf-webviewer
+NEXPDF_MOCK_PKI=target/debug/examples/mock_pki_server go test -run TestTsaCallback .`

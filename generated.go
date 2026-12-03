@@ -13,7 +13,8 @@ func LicenseStatusJSON() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_license_status_json())
+	r := C.nexpdf_license_status_json()
+	return takeString(r)
 }
 
 // Invoke calls nexpdf_invoke.
@@ -27,7 +28,8 @@ func Invoke(requestJson string) (string, error) {
 	C.nexpdf_clear_error()
 	c0 := cstr(requestJson)
 	defer freeStr(c0)
-	return takeString(C.nexpdf_invoke(c0))
+	r := C.nexpdf_invoke(c0)
+	return takeString(r)
 }
 
 // FromHTML calls nexpdf_from_html.
@@ -35,12 +37,16 @@ func FromHTML(html string) (*Document, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c0 := cstr(html)
+	c0 := cstrEmpty(html)
 	defer freeStr(c0)
-	return adopt(C.nexpdf_from_html(c0))
+	r := C.nexpdf_from_html(c0)
+	return adopt(r)
 }
 
 // SaveBytes calls nexpdf_save_bytes.
+// A document opened from a signed PDF keeps its signatures valid: unchanged, the original bytes
+// come back; with changes they are appended as an incremental update. Changing the password of
+// a signed document, or nexpdf_save_linearized, rewrites the file and breaks its signatures.
 func (d *Document) SaveBytes() ([]byte, error) {
 	if d.ptr == nil {
 		return nil, errClosed
@@ -48,7 +54,9 @@ func (d *Document) SaveBytes() ([]byte, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeBytes(C.nexpdf_save_bytes(d.ptr))
+	r := C.nexpdf_save_bytes(d.ptr)
+	runtime.KeepAlive(d)
+	return takeBytes(r)
 }
 
 // SaveLinearized calls nexpdf_save_linearized.
@@ -60,7 +68,9 @@ func (d *Document) SaveLinearized() ([]byte, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeBytes(C.nexpdf_save_linearized(d.ptr))
+	r := C.nexpdf_save_linearized(d.ptr)
+	runtime.KeepAlive(d)
+	return takeBytes(r)
 }
 
 // RegisterStandardFont calls nexpdf_register_standard_font.
@@ -71,7 +81,8 @@ func RegisterStandardFont(data []byte) (int32, error) {
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
 	b0, n0 := cbytes(data)
-	return checked(C.nexpdf_register_standard_font(b0, n0))
+	r := C.nexpdf_register_standard_font(b0, n0)
+	return checked(r)
 }
 
 // HasBundledFonts calls nexpdf_has_bundled_fonts.
@@ -80,7 +91,8 @@ func HasBundledFonts() (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_has_bundled_fonts())
+	r := C.nexpdf_has_bundled_fonts()
+	return checked(r)
 }
 
 // PageCount calls nexpdf_page_count.
@@ -91,7 +103,9 @@ func (d *Document) PageCount() (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_page_count(d.ptr))
+	r := C.nexpdf_page_count(d.ptr)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // ExtractPageText calls nexpdf_extract_page_text.
@@ -102,7 +116,9 @@ func (d *Document) ExtractPageText(pageIndex int) (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_extract_page_text(d.ptr, C.size_t(pageIndex)))
+	r := C.nexpdf_extract_page_text(d.ptr, C.size_t(pageIndex))
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // ExtractMarkdown calls nexpdf_extract_markdown.
@@ -113,7 +129,9 @@ func (d *Document) ExtractMarkdown() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_extract_markdown(d.ptr))
+	r := C.nexpdf_extract_markdown(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // ToHTML calls nexpdf_to_html.
@@ -124,7 +142,9 @@ func (d *Document) ToHTML() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_to_html(d.ptr))
+	r := C.nexpdf_to_html(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // ToJSON calls nexpdf_to_json.
@@ -135,7 +155,9 @@ func (d *Document) ToJSON() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_to_json(d.ptr))
+	r := C.nexpdf_to_json(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // ToXML calls nexpdf_to_xml.
@@ -146,7 +168,9 @@ func (d *Document) ToXML() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_to_xml(d.ptr))
+	r := C.nexpdf_to_xml(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // ToCSV calls nexpdf_to_csv.
@@ -157,7 +181,9 @@ func (d *Document) ToCSV() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_to_csv(d.ptr))
+	r := C.nexpdf_to_csv(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // ToRTF calls nexpdf_to_rtf.
@@ -168,7 +194,9 @@ func (d *Document) ToRTF() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_to_rtf(d.ptr))
+	r := C.nexpdf_to_rtf(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // ToDOCX calls nexpdf_to_docx.
@@ -179,7 +207,9 @@ func (d *Document) ToDOCX() ([]byte, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeBytes(C.nexpdf_to_docx(d.ptr))
+	r := C.nexpdf_to_docx(d.ptr)
+	runtime.KeepAlive(d)
+	return takeBytes(r)
 }
 
 // ToXLSX calls nexpdf_to_xlsx.
@@ -191,7 +221,9 @@ func (d *Document) ToXLSX() ([]byte, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeBytes(C.nexpdf_to_xlsx(d.ptr))
+	r := C.nexpdf_to_xlsx(d.ptr)
+	runtime.KeepAlive(d)
+	return takeBytes(r)
 }
 
 // ToPPTX calls nexpdf_to_pptx.
@@ -202,7 +234,9 @@ func (d *Document) ToPPTX() ([]byte, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeBytes(C.nexpdf_to_pptx(d.ptr))
+	r := C.nexpdf_to_pptx(d.ptr)
+	runtime.KeepAlive(d)
+	return takeBytes(r)
 }
 
 // OpenOffice calls nexpdf_open_office.
@@ -212,7 +246,8 @@ func OpenOffice(data []byte) (*Document, error) {
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
 	b0, n0 := cbytes(data)
-	return adopt(C.nexpdf_open_office(b0, n0))
+	r := C.nexpdf_open_office(b0, n0)
+	return adopt(r)
 }
 
 // OpenEbook calls nexpdf_open_ebook.
@@ -222,7 +257,8 @@ func OpenEbook(data []byte) (*Document, error) {
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
 	b0, n0 := cbytes(data)
-	return adopt(C.nexpdf_open_ebook(b0, n0))
+	r := C.nexpdf_open_ebook(b0, n0)
+	return adopt(r)
 }
 
 // OpenImage calls nexpdf_open_image.
@@ -233,7 +269,8 @@ func OpenImage(data []byte) (*Document, error) {
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
 	b0, n0 := cbytes(data)
-	return adopt(C.nexpdf_open_image(b0, n0))
+	r := C.nexpdf_open_image(b0, n0)
+	return adopt(r)
 }
 
 // InsertImagePages calls nexpdf_insert_image_pages.
@@ -247,13 +284,23 @@ func (d *Document) InsertImagePages(index int, data []byte) (int32, error) {
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
 	b2, n2 := cbytes(data)
-	return checked(C.nexpdf_insert_image_pages(d.ptr, C.size_t(index), b2, n2))
+	r := C.nexpdf_insert_image_pages(d.ptr, C.size_t(index), b2, n2)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // OCR calls nexpdf_ocr.
 // OCR: recognise scanned pages and add a searchable text layer. options_json may be NULL:
-// {"engine":"auto|builtin|tesseract","languages":"por+eng","dpi":300,"pages":[0],"force":false}
-// Returns a JSON report (free with nexpdf_free_string) or NULL.
+// {"engine":"auto|builtin|tesseract|neural","languages":"por+eng","dpi":300,"pages":[0],"force":false}
+// "languages" (codes joined by "+", "," or spaces): Tesseract codes, or the codes neural models
+// were loaded for (when empty or missing, these two use "por+eng+spa"). The built-in engine supports eng, por, spa, fra,
+// deu, ita, nld and cat (aliases en, pt, es, fr/fre, de/ger, it, nl/dut, ca; "" = all of them):
+// it reads only the letters of the listed languages (ß, é, ñ, ã, ...) and corrects doubtful
+// words with their lexicons. Codes it does not support are listed in "warnings"; when it
+// supports none of them the call fails (NULL, see nexpdf_last_error).
+// Returns a JSON report {"engine","pages","skipped","words","confidence","text":[...],
+// "languages":[...],"warnings":[...]} ("languages": those the built-in engine read) to free
+// with nexpdf_free_string, or NULL.
 func (d *Document) OCR(optionsJson string) (string, error) {
 	if d.ptr == nil {
 		return "", errClosed
@@ -263,7 +310,9 @@ func (d *Document) OCR(optionsJson string) (string, error) {
 	C.nexpdf_clear_error()
 	c1 := cstr(optionsJson)
 	defer freeStr(c1)
-	return takeString(C.nexpdf_ocr(d.ptr, c1))
+	r := C.nexpdf_ocr(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // ToReflowHTML calls nexpdf_to_reflow_html.
@@ -278,7 +327,9 @@ func (d *Document) ToReflowHTML(optionsJson string) (string, error) {
 	C.nexpdf_clear_error()
 	c1 := cstr(optionsJson)
 	defer freeStr(c1)
-	return takeString(C.nexpdf_to_reflow_html(d.ptr, c1))
+	r := C.nexpdf_to_reflow_html(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // SetPageBackground calls nexpdf_set_page_background.
@@ -295,7 +346,9 @@ func (d *Document) SetPageBackground(optionsJson string, rgb []byte, width uint3
 	c1 := cstr(optionsJson)
 	defer freeStr(c1)
 	b2, n2 := cbytes(rgb)
-	return checked(C.nexpdf_set_page_background(d.ptr, c1, b2, n2, C.uint32_t(width), C.uint32_t(height)))
+	r := C.nexpdf_set_page_background(d.ptr, c1, b2, n2, C.uint32_t(width), C.uint32_t(height))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // RemovePageBackground calls nexpdf_remove_page_background.
@@ -308,7 +361,9 @@ func (d *Document) RemovePageBackground(pagesJson string) (int32, error) {
 	C.nexpdf_clear_error()
 	c1 := cstr(pagesJson)
 	defer freeStr(c1)
-	return checked(C.nexpdf_remove_page_background(d.ptr, c1))
+	r := C.nexpdf_remove_page_background(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AddImageStamp calls nexpdf_add_image_stamp.
@@ -321,7 +376,9 @@ func (d *Document) AddImageStamp(page int, llx float64, lly float64, urx float64
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
 	b6, n6 := cbytes(rgba)
-	return checked(C.nexpdf_add_image_stamp(d.ptr, C.size_t(page), C.double(llx), C.double(lly), C.double(urx), C.double(ury), b6, n6, C.uint32_t(width), C.uint32_t(height), C.double(opacity)))
+	r := C.nexpdf_add_image_stamp(d.ptr, C.size_t(page), C.double(llx), C.double(lly), C.double(urx), C.double(ury), b6, n6, C.uint32_t(width), C.uint32_t(height), C.double(opacity))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AddMeasurement calls nexpdf_add_measurement.
@@ -336,7 +393,9 @@ func (d *Document) AddMeasurement(page int, json string) (string, error) {
 	C.nexpdf_clear_error()
 	c2 := cstr(json)
 	defer freeStr(c2)
-	return takeString(C.nexpdf_add_measurement(d.ptr, C.size_t(page), c2))
+	r := C.nexpdf_add_measurement(d.ptr, C.size_t(page), c2)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // MeasurementsJSON calls nexpdf_measurements_json.
@@ -347,7 +406,9 @@ func (d *Document) MeasurementsJSON() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_measurements_json(d.ptr))
+	r := C.nexpdf_measurements_json(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // AddWatermark calls nexpdf_add_watermark.
@@ -358,12 +419,16 @@ func (d *Document) AddWatermark(text string) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(text)
+	c1 := cstrEmpty(text)
 	defer freeStr(c1)
-	return checked(C.nexpdf_add_watermark(d.ptr, c1))
+	r := C.nexpdf_add_watermark(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // EncryptAES256 calls nexpdf_encrypt_aes256.
+// AES-256. user_pw "" or NULL with an owner password: opens without a password, content
+// encrypted, permissions (print and fill forms) enforced. Empty owner_pw = user_pw; both empty fails.
 func (d *Document) EncryptAES256(userPw string, ownerPw string) (int32, error) {
 	if d.ptr == nil {
 		return 0, errClosed
@@ -375,7 +440,9 @@ func (d *Document) EncryptAES256(userPw string, ownerPw string) (int32, error) {
 	defer freeStr(c1)
 	c2 := cstr(ownerPw)
 	defer freeStr(c2)
-	return checked(C.nexpdf_encrypt_aes256(d.ptr, c1, c2))
+	r := C.nexpdf_encrypt_aes256(d.ptr, c1, c2)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // ConvertPDFA calls nexpdf_convert_pdfa.
@@ -386,7 +453,9 @@ func (d *Document) ConvertPDFA() (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_convert_pdfa(d.ptr))
+	r := C.nexpdf_convert_pdfa(d.ptr)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // ConvertPDFX calls nexpdf_convert_pdfx.
@@ -397,7 +466,9 @@ func (d *Document) ConvertPDFX() (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_convert_pdfx(d.ptr))
+	r := C.nexpdf_convert_pdfx(d.ptr)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // ReversePages calls nexpdf_reverse_pages.
@@ -408,7 +479,9 @@ func (d *Document) ReversePages() (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_reverse_pages(d.ptr))
+	r := C.nexpdf_reverse_pages(d.ptr)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // RotatePage calls nexpdf_rotate_page.
@@ -419,7 +492,9 @@ func (d *Document) RotatePage(pageIndex int, degrees int32) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_rotate_page(d.ptr, C.size_t(pageIndex), C.int32_t(degrees)))
+	r := C.nexpdf_rotate_page(d.ptr, C.size_t(pageIndex), C.int32_t(degrees))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // DeletePage calls nexpdf_delete_page.
@@ -430,7 +505,9 @@ func (d *Document) DeletePage(pageIndex int) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_delete_page(d.ptr, C.size_t(pageIndex)))
+	r := C.nexpdf_delete_page(d.ptr, C.size_t(pageIndex))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AddBlankPage calls nexpdf_add_blank_page.
@@ -441,7 +518,9 @@ func (d *Document) AddBlankPage() (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_add_blank_page(d.ptr))
+	r := C.nexpdf_add_blank_page(d.ptr)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // SetOverprint calls nexpdf_set_overprint.
@@ -453,7 +532,9 @@ func (d *Document) SetOverprint(mode int32) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_set_overprint(d.ptr, C.int32_t(mode)))
+	r := C.nexpdf_set_overprint(d.ptr, C.int32_t(mode))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // RenderPagePNG calls nexpdf_render_page_png.
@@ -464,7 +545,9 @@ func (d *Document) RenderPagePNG(pageIndex int, dpi float64) ([]byte, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeBytes(C.nexpdf_render_page_png(d.ptr, C.size_t(pageIndex), C.double(dpi)))
+	r := C.nexpdf_render_page_png(d.ptr, C.size_t(pageIndex), C.double(dpi))
+	runtime.KeepAlive(d)
+	return takeBytes(r)
 }
 
 // RenderThumbPNG calls nexpdf_render_thumb_png.
@@ -475,7 +558,9 @@ func (d *Document) RenderThumbPNG(pageIndex int, maxDim uint32) ([]byte, error) 
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeBytes(C.nexpdf_render_thumb_png(d.ptr, C.size_t(pageIndex), C.uint32_t(maxDim)))
+	r := C.nexpdf_render_thumb_png(d.ptr, C.size_t(pageIndex), C.uint32_t(maxDim))
+	runtime.KeepAlive(d)
+	return takeBytes(r)
 }
 
 // PageWidth calls nexpdf_page_width.
@@ -486,7 +571,9 @@ func (d *Document) PageWidth(pageIndex int) float64 {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return float64(C.nexpdf_page_width(d.ptr, C.size_t(pageIndex)))
+	r := C.nexpdf_page_width(d.ptr, C.size_t(pageIndex))
+	runtime.KeepAlive(d)
+	return float64(r)
 }
 
 // PageHeight calls nexpdf_page_height.
@@ -497,7 +584,9 @@ func (d *Document) PageHeight(pageIndex int) float64 {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return float64(C.nexpdf_page_height(d.ptr, C.size_t(pageIndex)))
+	r := C.nexpdf_page_height(d.ptr, C.size_t(pageIndex))
+	runtime.KeepAlive(d)
+	return float64(r)
 }
 
 // PageViewJSON calls nexpdf_page_view_json.
@@ -510,7 +599,9 @@ func (d *Document) PageViewJSON(pageIndex int) (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_page_view_json(d.ptr, C.size_t(pageIndex)))
+	r := C.nexpdf_page_view_json(d.ptr, C.size_t(pageIndex))
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // AddAnnotation calls nexpdf_add_annotation.
@@ -521,13 +612,15 @@ func (d *Document) AddAnnotation(pageIndex int, kind string, colorHex string, op
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c2 := cstr(kind)
+	c2 := cstrEmpty(kind)
 	defer freeStr(c2)
 	c3 := cstr(colorHex)
 	defer freeStr(c3)
 	c5 := cstr(contents)
 	defer freeStr(c5)
-	return checked(C.nexpdf_add_annotation(d.ptr, C.size_t(pageIndex), c2, c3, C.double(opacity), c5, C.double(llx), C.double(lly), C.double(urx), C.double(ury)))
+	r := C.nexpdf_add_annotation(d.ptr, C.size_t(pageIndex), c2, c3, C.double(opacity), c5, C.double(llx), C.double(lly), C.double(urx), C.double(ury))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AddInk calls nexpdf_add_ink.
@@ -540,9 +633,11 @@ func (d *Document) AddInk(pageIndex int, colorHex string, strokeWidth float64, o
 	C.nexpdf_clear_error()
 	c2 := cstr(colorHex)
 	defer freeStr(c2)
-	c5 := cstr(coords)
+	c5 := cstrEmpty(coords)
 	defer freeStr(c5)
-	return checked(C.nexpdf_add_ink(d.ptr, C.size_t(pageIndex), c2, C.double(strokeWidth), C.double(opacity), c5))
+	r := C.nexpdf_add_ink(d.ptr, C.size_t(pageIndex), c2, C.double(strokeWidth), C.double(opacity), c5)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AddLine calls nexpdf_add_line.
@@ -557,10 +652,16 @@ func (d *Document) AddLine(pageIndex int, kind string, colorHex string, opacity 
 	defer freeStr(c2)
 	c3 := cstr(colorHex)
 	defer freeStr(c3)
-	return checked(C.nexpdf_add_line(d.ptr, C.size_t(pageIndex), c2, c3, C.double(opacity), C.double(strokeWidth), C.double(x1), C.double(y1), C.double(x2), C.double(y2)))
+	r := C.nexpdf_add_line(d.ptr, C.size_t(pageIndex), c2, c3, C.double(opacity), C.double(strokeWidth), C.double(x1), C.double(y1), C.double(x2), C.double(y2))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AnnotationsJSON calls nexpdf_annotations_json.
+// Annotations of a page (form widgets, links and popups excluded): [{"num","gen","kind","color",
+// "contents","llx","lly","urx","ury","author","subject","created","modified" (ISO 8601 or null),
+// "opacity","border_width","flags":["print","readonly",...],"flags_value"}]. File attachments
+// ("kind":"FileAttachment") add "file_name".
 func (d *Document) AnnotationsJSON(pageIndex int) (string, error) {
 	if d.ptr == nil {
 		return "", errClosed
@@ -568,7 +669,9 @@ func (d *Document) AnnotationsJSON(pageIndex int) (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_annotations_json(d.ptr, C.size_t(pageIndex)))
+	r := C.nexpdf_annotations_json(d.ptr, C.size_t(pageIndex))
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // RemoveAnnotation calls nexpdf_remove_annotation.
@@ -579,7 +682,9 @@ func (d *Document) RemoveAnnotation(pageIndex int, num uint32, generation uint16
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_remove_annotation(d.ptr, C.size_t(pageIndex), C.uint32_t(num), C.uint16_t(generation)))
+	r := C.nexpdf_remove_annotation(d.ptr, C.size_t(pageIndex), C.uint32_t(num), C.uint16_t(generation))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // MoveAnnotation calls nexpdf_move_annotation.
@@ -590,7 +695,9 @@ func (d *Document) MoveAnnotation(num uint32, generation uint16, dx float64, dy 
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_move_annotation(d.ptr, C.uint32_t(num), C.uint16_t(generation), C.double(dx), C.double(dy)))
+	r := C.nexpdf_move_annotation(d.ptr, C.uint32_t(num), C.uint16_t(generation), C.double(dx), C.double(dy))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // SearchJSON calls nexpdf_search_json.
@@ -601,9 +708,11 @@ func (d *Document) SearchJSON(query string) (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(query)
+	c1 := cstrEmpty(query)
 	defer freeStr(c1)
-	return takeString(C.nexpdf_search_json(d.ptr, c1))
+	r := C.nexpdf_search_json(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // PageBlocksJSON calls nexpdf_page_blocks_json.
@@ -614,7 +723,9 @@ func (d *Document) PageBlocksJSON(pageIndex int) (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_page_blocks_json(d.ptr, C.size_t(pageIndex)))
+	r := C.nexpdf_page_blocks_json(d.ptr, C.size_t(pageIndex))
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // EditTextBlock calls nexpdf_edit_text_block.
@@ -629,10 +740,15 @@ func (d *Document) EditTextBlock(pageIndex int, text string, colorHex string, fo
 	defer freeStr(c2)
 	c3 := cstr(colorHex)
 	defer freeStr(c3)
-	return checked(C.nexpdf_edit_text_block(d.ptr, C.size_t(pageIndex), c2, c3, C.double(fontSize), C.int32_t(bold), C.int32_t(italic), C.int32_t(replaceExisting), C.double(llx), C.double(lly), C.double(urx), C.double(ury)))
+	r := C.nexpdf_edit_text_block(d.ptr, C.size_t(pageIndex), c2, c3, C.double(fontSize), C.int32_t(bold), C.int32_t(italic), C.int32_t(replaceExisting), C.double(llx), C.double(lly), C.double(urx), C.double(ury))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AddFormField calls nexpdf_add_form_field.
+// kind: text, checkbox, radio, combobox, listbox, button, signature or barcode. Check boxes and
+// radio buttons start unchecked (/AS /Off; /Yes is the ticked state). 1 on success, 0 on error
+// (unknown kind, duplicate name, bad page).
 func (d *Document) AddFormField(pageIndex int, kind string, name string, llx float64, lly float64, urx float64, ury float64) (int32, error) {
 	if d.ptr == nil {
 		return 0, errClosed
@@ -640,11 +756,13 @@ func (d *Document) AddFormField(pageIndex int, kind string, name string, llx flo
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c2 := cstr(kind)
+	c2 := cstrEmpty(kind)
 	defer freeStr(c2)
-	c3 := cstr(name)
+	c3 := cstrEmpty(name)
 	defer freeStr(c3)
-	return checked(C.nexpdf_add_form_field(d.ptr, C.size_t(pageIndex), c2, c3, C.double(llx), C.double(lly), C.double(urx), C.double(ury)))
+	r := C.nexpdf_add_form_field(d.ptr, C.size_t(pageIndex), c2, c3, C.double(llx), C.double(lly), C.double(urx), C.double(ury))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // ApplyRedaction calls nexpdf_apply_redaction.
@@ -655,7 +773,9 @@ func (d *Document) ApplyRedaction(pageIndex int, llx float64, lly float64, urx f
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_apply_redaction(d.ptr, C.size_t(pageIndex), C.double(llx), C.double(lly), C.double(urx), C.double(ury), C.int32_t(fillWhite)))
+	r := C.nexpdf_apply_redaction(d.ptr, C.size_t(pageIndex), C.double(llx), C.double(lly), C.double(urx), C.double(ury), C.int32_t(fillWhite))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // RedactMatches calls nexpdf_redact_matches.
@@ -669,9 +789,11 @@ func (d *Document) RedactMatches(query string, mode int32, fillWhite int32) (int
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(query)
+	c1 := cstrEmpty(query)
 	defer freeStr(c1)
-	return checked(C.nexpdf_redact_matches(d.ptr, c1, C.int32_t(mode), C.int32_t(fillWhite)))
+	r := C.nexpdf_redact_matches(d.ptr, c1, C.int32_t(mode), C.int32_t(fillWhite))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AutoTag calls nexpdf_auto_tag.
@@ -687,7 +809,9 @@ func (d *Document) AutoTag(lang string, force int32) (string, error) {
 	C.nexpdf_clear_error()
 	c1 := cstr(lang)
 	defer freeStr(c1)
-	return takeString(C.nexpdf_auto_tag(d.ptr, c1, C.int32_t(force)))
+	r := C.nexpdf_auto_tag(d.ptr, c1, C.int32_t(force))
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // AskDocument calls nexpdf_ask_document.
@@ -702,9 +826,11 @@ func (d *Document) AskDocument(question string, k uint32, maxChars uint32) (stri
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(question)
+	c1 := cstrEmpty(question)
 	defer freeStr(c1)
-	return takeString(C.nexpdf_ask_document(d.ptr, c1, C.uint32_t(k), C.uint32_t(maxChars)))
+	r := C.nexpdf_ask_document(d.ptr, c1, C.uint32_t(k), C.uint32_t(maxChars))
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // DuplicatePage calls nexpdf_duplicate_page.
@@ -715,7 +841,9 @@ func (d *Document) DuplicatePage(pageIndex int) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_duplicate_page(d.ptr, C.size_t(pageIndex)))
+	r := C.nexpdf_duplicate_page(d.ptr, C.size_t(pageIndex))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // ExportXFDF calls nexpdf_export_xfdf.
@@ -727,7 +855,9 @@ func (d *Document) ExportXFDF() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_export_xfdf(d.ptr))
+	r := C.nexpdf_export_xfdf(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // ImportXFDF calls nexpdf_import_xfdf.
@@ -738,9 +868,11 @@ func (d *Document) ImportXFDF(xfdf string) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(xfdf)
+	c1 := cstrEmpty(xfdf)
 	defer freeStr(c1)
-	return checked(C.nexpdf_import_xfdf(d.ptr, c1))
+	r := C.nexpdf_import_xfdf(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // FlattenAnnotations calls nexpdf_flatten_annotations.
@@ -752,7 +884,9 @@ func (d *Document) FlattenAnnotations(pageIndex int32) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_flatten_annotations(d.ptr, C.int32_t(pageIndex)))
+	r := C.nexpdf_flatten_annotations(d.ptr, C.int32_t(pageIndex))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // SetAnnotationContents calls nexpdf_set_annotation_contents.
@@ -763,13 +897,57 @@ func (d *Document) SetAnnotationContents(num uint32, generation uint16, contents
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c3 := cstr(contents)
+	c3 := cstrEmpty(contents)
 	defer freeStr(c3)
-	return checked(C.nexpdf_set_annotation_contents(d.ptr, C.uint32_t(num), C.uint16_t(generation), c3))
+	r := C.nexpdf_set_annotation_contents(d.ptr, C.uint32_t(num), C.uint16_t(generation), c3)
+	runtime.KeepAlive(d)
+	return checked(r)
+}
+
+// SetAnnotationFlags calls nexpdf_set_annotation_flags.
+// Annotation flags (/F). flags_json: {"readonly":true,"print":false} changes only the flags it
+// names; ["print","locked"] sets exactly these; a number is the bitmask. Names: invisible, hidden,
+// print, nozoom, norotate, noview, readonly, locked, togglenoview, lockedcontents. XFDF import and
+// export keep them (flags="print,readonly"). 1 on success.
+func (d *Document) SetAnnotationFlags(num uint32, generation uint16, flagsJson string) (int32, error) {
+	if d.ptr == nil {
+		return 0, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c3 := cstrEmpty(flagsJson)
+	defer freeStr(c3)
+	r := C.nexpdf_set_annotation_flags(d.ptr, C.uint32_t(num), C.uint16_t(generation), c3)
+	runtime.KeepAlive(d)
+	return checked(r)
+}
+
+// SetAnnotationStyle calls nexpdf_set_annotation_style.
+// Colour, opacity and border width, then a new appearance: {"color":"#RRGGBB","opacity":0.5,
+// "border_width":2}, every key optional (a missing key keeps the current value). 1 on success.
+func (d *Document) SetAnnotationStyle(num uint32, generation uint16, styleJson string) (int32, error) {
+	if d.ptr == nil {
+		return 0, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c3 := cstrEmpty(styleJson)
+	defer freeStr(c3)
+	r := C.nexpdf_set_annotation_style(d.ptr, C.uint32_t(num), C.uint16_t(generation), c3)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // FormFieldsJSON calls nexpdf_form_fields_json.
-// Forms (module: forms)
+// [{"name","kind","value","llx","lly","urx","ury","page","widgets":[{"num","gen","page","llx",...,
+// "on_state"}],"read_only","required"}]; page is the first widget's 0-based page or null, on_state
+// the export value of a check box / radio widget. Choice fields add "combo","editable",
+// "multi_select","options":[{"value","text"}] (export value, displayed text). Every field adds
+// "align" (left, center, right) and, from its /DA, "font_size" (null = auto) and "text_color"
+// ("#rrggbb"); text fields add "multiline","password","comb","scroll" and "max_len"; signature
+// fields add "signed" (digitally) and "has_appearance".
 func (d *Document) FormFieldsJSON() (string, error) {
 	if d.ptr == nil {
 		return "", errClosed
@@ -777,7 +955,9 @@ func (d *Document) FormFieldsJSON() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_form_fields_json(d.ptr))
+	r := C.nexpdf_form_fields_json(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // FillFormField calls nexpdf_fill_form_field.
@@ -788,11 +968,13 @@ func (d *Document) FillFormField(name string, value string) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(name)
+	c1 := cstrEmpty(name)
 	defer freeStr(c1)
-	c2 := cstr(value)
+	c2 := cstrEmpty(value)
 	defer freeStr(c2)
-	return checked(C.nexpdf_fill_form_field(d.ptr, c1, c2))
+	r := C.nexpdf_fill_form_field(d.ptr, c1, c2)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // FlattenForms calls nexpdf_flatten_forms.
@@ -803,7 +985,9 @@ func (d *Document) FlattenForms() (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_flatten_forms(d.ptr))
+	r := C.nexpdf_flatten_forms(d.ptr)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // ExportFormJSON calls nexpdf_export_form_json.
@@ -814,10 +998,14 @@ func (d *Document) ExportFormJSON() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_export_form_json(d.ptr))
+	r := C.nexpdf_export_form_json(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // ImportFormJSON calls nexpdf_import_form_json.
+// {"name":"text","check":true,"list":["a","b"]}; returns the fields set, -1 on malformed JSON or
+// when no named field exists.
 func (d *Document) ImportFormJSON(json string) (int32, error) {
 	if d.ptr == nil {
 		return 0, errClosed
@@ -825,9 +1013,11 @@ func (d *Document) ImportFormJSON(json string) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(json)
+	c1 := cstrEmpty(json)
 	defer freeStr(c1)
-	return checked(C.nexpdf_import_form_json(d.ptr, c1))
+	r := C.nexpdf_import_form_json(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // RecalculateForms calls nexpdf_recalculate_forms.
@@ -840,20 +1030,27 @@ func (d *Document) RecalculateForms() (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_recalculate_forms(d.ptr))
+	r := C.nexpdf_recalculate_forms(d.ptr)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // ExportFormFDF calls nexpdf_export_form_fdf.
-func (d *Document) ExportFormFDF(pdfName string) ([]byte, error) {
+//
+// Optional strings (*string; nil is NULL, String(s) a value):
+// pdfName: nil writes no /F entry (the file the data belongs to).
+func (d *Document) ExportFormFDF(pdfName *string) ([]byte, error) {
 	if d.ptr == nil {
 		return nil, errClosed
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(pdfName)
+	c1 := cstrOpt(pdfName)
 	defer freeStr(c1)
-	return takeBytes(C.nexpdf_export_form_fdf(d.ptr, c1))
+	r := C.nexpdf_export_form_fdf(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return takeBytes(r)
 }
 
 // ImportFormFDF calls nexpdf_import_form_fdf.
@@ -865,20 +1062,27 @@ func (d *Document) ImportFormFDF(data []byte) (int32, error) {
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
 	b1, n1 := cbytes(data)
-	return checked(C.nexpdf_import_form_fdf(d.ptr, b1, n1))
+	r := C.nexpdf_import_form_fdf(d.ptr, b1, n1)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // ExportFormXFDF calls nexpdf_export_form_xfdf.
-func (d *Document) ExportFormXFDF(pdfName string) (string, error) {
+//
+// Optional strings (*string; nil is NULL, String(s) a value):
+// pdfName: nil writes no <f> element (the file the data belongs to).
+func (d *Document) ExportFormXFDF(pdfName *string) (string, error) {
 	if d.ptr == nil {
 		return "", errClosed
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(pdfName)
+	c1 := cstrOpt(pdfName)
 	defer freeStr(c1)
-	return takeString(C.nexpdf_export_form_xfdf(d.ptr, c1))
+	r := C.nexpdf_export_form_xfdf(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // ImportFormXFDF calls nexpdf_import_form_xfdf.
@@ -889,9 +1093,11 @@ func (d *Document) ImportFormXFDF(xfdf string) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(xfdf)
+	c1 := cstrEmpty(xfdf)
 	defer freeStr(c1)
-	return checked(C.nexpdf_import_form_xfdf(d.ptr, c1))
+	r := C.nexpdf_import_form_xfdf(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AppendDocument calls nexpdf_append_document.
@@ -903,7 +1109,10 @@ func (d *Document) AppendDocument(other *Document) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_append_document(d.ptr, other.ptr))
+	r := C.nexpdf_append_document(d.ptr, other.ptr)
+	runtime.KeepAlive(d)
+	runtime.KeepAlive(other)
+	return checked(r)
 }
 
 // ExtractPages calls nexpdf_extract_pages.
@@ -915,7 +1124,9 @@ func (d *Document) ExtractPages(indices []uint32) (*Document, error) {
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
 	u1, n1 := cu32s(indices)
-	return adopt(C.nexpdf_extract_pages(d.ptr, u1, n1))
+	r := C.nexpdf_extract_pages(d.ptr, u1, n1)
+	runtime.KeepAlive(d)
+	return adopt(r)
 }
 
 // MovePage calls nexpdf_move_page.
@@ -926,7 +1137,9 @@ func (d *Document) MovePage(from int, to int) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_move_page(d.ptr, C.size_t(from), C.size_t(to)))
+	r := C.nexpdf_move_page(d.ptr, C.size_t(from), C.size_t(to))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // CropPage calls nexpdf_crop_page.
@@ -937,7 +1150,9 @@ func (d *Document) CropPage(pageIndex int, llx float64, lly float64, urx float64
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_crop_page(d.ptr, C.size_t(pageIndex), C.double(llx), C.double(lly), C.double(urx), C.double(ury)))
+	r := C.nexpdf_crop_page(d.ptr, C.size_t(pageIndex), C.double(llx), C.double(lly), C.double(urx), C.double(ury))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // PageLabelsJSON calls nexpdf_page_labels_json.
@@ -952,7 +1167,9 @@ func (d *Document) PageLabelsJSON() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_page_labels_json(d.ptr))
+	r := C.nexpdf_page_labels_json(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // SetPageLabelsJSON calls nexpdf_set_page_labels_json.
@@ -963,9 +1180,11 @@ func (d *Document) SetPageLabelsJSON(json string) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(json)
+	c1 := cstrEmpty(json)
 	defer freeStr(c1)
-	return checked(C.nexpdf_set_page_labels_json(d.ptr, c1))
+	r := C.nexpdf_set_page_labels_json(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // OutlinesJSON calls nexpdf_outlines_json.
@@ -976,7 +1195,9 @@ func (d *Document) OutlinesJSON() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_outlines_json(d.ptr))
+	r := C.nexpdf_outlines_json(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // SetOutlinesJSON calls nexpdf_set_outlines_json.
@@ -987,9 +1208,11 @@ func (d *Document) SetOutlinesJSON(json string) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(json)
+	c1 := cstrEmpty(json)
 	defer freeStr(c1)
-	return checked(C.nexpdf_set_outlines_json(d.ptr, c1))
+	r := C.nexpdf_set_outlines_json(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // LayersJSON calls nexpdf_layers_json.
@@ -1000,7 +1223,9 @@ func (d *Document) LayersJSON() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_layers_json(d.ptr))
+	r := C.nexpdf_layers_json(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // SetLayerVisible calls nexpdf_set_layer_visible.
@@ -1011,7 +1236,9 @@ func (d *Document) SetLayerVisible(num uint32, generation uint16, visible int32)
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_set_layer_visible(d.ptr, C.uint32_t(num), C.uint16_t(generation), C.int32_t(visible)))
+	r := C.nexpdf_set_layer_visible(d.ptr, C.uint32_t(num), C.uint16_t(generation), C.int32_t(visible))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // MetadataJSON calls nexpdf_metadata_json.
@@ -1022,27 +1249,37 @@ func (d *Document) MetadataJSON() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_metadata_json(d.ptr))
+	r := C.nexpdf_metadata_json(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // SetMetadata calls nexpdf_set_metadata.
 // NULL = keep
-func (d *Document) SetMetadata(title string, author string, subject string, keywords string) (int32, error) {
+//
+// Optional strings (*string; nil is NULL, String(s) a value):
+// title: nil keeps the current title; String("") clears it.
+// author: nil keeps the current author; String("") clears it.
+// subject: nil keeps the current subject; String("") clears it.
+// keywords: nil keeps the current keywords; String("") clears them.
+func (d *Document) SetMetadata(title *string, author *string, subject *string, keywords *string) (int32, error) {
 	if d.ptr == nil {
 		return 0, errClosed
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(title)
+	c1 := cstrOpt(title)
 	defer freeStr(c1)
-	c2 := cstr(author)
+	c2 := cstrOpt(author)
 	defer freeStr(c2)
-	c3 := cstr(subject)
+	c3 := cstrOpt(subject)
 	defer freeStr(c3)
-	c4 := cstr(keywords)
+	c4 := cstrOpt(keywords)
 	defer freeStr(c4)
-	return checked(C.nexpdf_set_metadata(d.ptr, c1, c2, c3, c4))
+	r := C.nexpdf_set_metadata(d.ptr, c1, c2, c3, c4)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // EncryptWithPermissions calls nexpdf_encrypt_with_permissions.
@@ -1056,9 +1293,11 @@ func (d *Document) EncryptWithPermissions(userPw string, ownerPw string, permiss
 	C.nexpdf_clear_error()
 	c1 := cstr(userPw)
 	defer freeStr(c1)
-	c2 := cstr(ownerPw)
+	c2 := cstrEmpty(ownerPw)
 	defer freeStr(c2)
-	return checked(C.nexpdf_encrypt_with_permissions(d.ptr, c1, c2, C.uint32_t(permissions)))
+	r := C.nexpdf_encrypt_with_permissions(d.ptr, c1, c2, C.uint32_t(permissions))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // RemoveWatermarks calls nexpdf_remove_watermarks.
@@ -1069,7 +1308,9 @@ func (d *Document) RemoveWatermarks() (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return checked(C.nexpdf_remove_watermarks(d.ptr))
+	r := C.nexpdf_remove_watermarks(d.ptr)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AddHeaderFooter calls nexpdf_add_header_footer.
@@ -1084,25 +1325,39 @@ func (d *Document) AddHeaderFooter(header string, footer string, fontSize float6
 	defer freeStr(c1)
 	c2 := cstr(footer)
 	defer freeStr(c2)
-	return checked(C.nexpdf_add_header_footer(d.ptr, c1, c2, C.double(fontSize)))
+	r := C.nexpdf_add_header_footer(d.ptr, c1, c2, C.double(fontSize))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AddBates calls nexpdf_add_bates.
-func (d *Document) AddBates(prefix string, start uint64, digits uint32) (int32, error) {
+//
+// Optional strings (*string; nil is NULL, String(s) a value):
+// prefix: nil uses the default prefix "DOC-"; String("") numbers the pages with no prefix.
+func (d *Document) AddBates(prefix *string, start uint64, digits uint32) (int32, error) {
 	if d.ptr == nil {
 		return 0, errClosed
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(prefix)
+	c1 := cstrOpt(prefix)
 	defer freeStr(c1)
-	return checked(C.nexpdf_add_bates(d.ptr, c1, C.uint64_t(start), C.uint32_t(digits)))
+	r := C.nexpdf_add_bates(d.ptr, c1, C.uint64_t(start), C.uint32_t(digits))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // SignPAdES calls nexpdf_sign_pades.
-// Digital signatures (module: signatures). Write the signed bytes as-is: re-saving breaks them.
-func (d *Document) SignPAdES(signer string, reason string, location string) ([]byte, error) {
+// Digital signatures (module: signatures). Keep the signed bytes as they are, or open them and save
+// with nexpdf_save_bytes (an incremental update keeps the signatures valid); other saves break them.
+// nexpdf_sign_pades signs invisibly with a new self-signed certificate, in a new field; for a
+// visible signature or an existing field use nexpdf_sign_pkcs12 (p12 NULL = self-signed).
+//
+// Optional strings (*string; nil is NULL, String(s) a value):
+// reason: nil writes no /Reason entry; String("") writes an empty one.
+// location: nil writes no /Location entry; String("") writes an empty one.
+func (d *Document) SignPAdES(signer string, reason *string, location *string) ([]byte, error) {
 	if d.ptr == nil {
 		return nil, errClosed
 	}
@@ -1111,11 +1366,13 @@ func (d *Document) SignPAdES(signer string, reason string, location string) ([]b
 	C.nexpdf_clear_error()
 	c1 := cstr(signer)
 	defer freeStr(c1)
-	c2 := cstr(reason)
+	c2 := cstrOpt(reason)
 	defer freeStr(c2)
-	c3 := cstr(location)
+	c3 := cstrOpt(location)
 	defer freeStr(c3)
-	return takeBytes(C.nexpdf_sign_pades(d.ptr, c1, c2, c3))
+	r := C.nexpdf_sign_pades(d.ptr, c1, c2, c3)
+	runtime.KeepAlive(d)
+	return takeBytes(r)
 }
 
 // VerifySignaturesJSON calls nexpdf_verify_signatures_json.
@@ -1124,13 +1381,26 @@ func VerifySignaturesJSON(data []byte) (string, error) {
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
 	b0, n0 := cbytes(data)
-	return takeString(C.nexpdf_verify_signatures_json(b0, n0))
+	r := C.nexpdf_verify_signatures_json(b0, n0)
+	return takeString(r)
 }
 
 // PKCS12InfoJSON calls nexpdf_pkcs12_info_json.
-// Production signatures. options_json: {"name","reason","location","contact","field","tsa_url",
-// "ltv":true,"appearance":{"page":0,"rect":[llx,lly,urx,ury],"ink":"x,y;x,y|...","text":"..."}}.
+// Production signatures. options_json: {"name","reason","location","contact","field","use_empty_field":false,"tsa_url",
+// "ltv":true,"reserved":<bytes for the signature>,"appearance":{"page":0,"rect":[llx,lly,urx,ury],"ink":"x,y;x,y|...","text":"..."}}.
+// "field": fully qualified name; an existing unsigned signature field of that name is signed in place
+// (already signed, or not a signature field: error), another name creates that field. Without "field"
+// a new "Signature<n>" field is added, unless "use_empty_field":true, which signs the first unsigned
+// signature field (a new field when there is none). A signature put into an existing field uses its
+// widget's page and rect, and gets the appearance (default text, or "appearance" ink/text) when the
+// widget is visible. In a new field it is visible only with "appearance" (page, rect in PDF points;
+// "text" lines may use {name} {date} {reason} {location}; "ink" strokes in 0..1, y down).
 // p12 NULL = new self-signed certificate. Wrong password: empty result, last error "incorrect password".
+// "policy": "icp-brasil-ad-rb" or "icp-brasil-ad-rt" (ICP-Brasil, DOC-ICP-15.03), or "icp-brasil" (AD-RB
+// for level B-B, AD-RT for B-T and above): adds the signature-policy-identifier attribute and
+// /Filter /PBAD_PAdES /SubFilter /PBAD.PAdES. AD-RT needs a time-stamp from an ICP-Brasil ACT.
+// The verify functions report "policy": null or {"oid","name","hash_ok","icp_brasil","problems":[...]};
+// ICP-Brasil signatures are checked against the bundled AC Raiz v5, v10, v11 and v12.
 func PKCS12InfoJSON(data []byte, password string) (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -1138,7 +1408,8 @@ func PKCS12InfoJSON(data []byte, password string) (string, error) {
 	b0, n0 := cbytes(data)
 	c1 := cstr(password)
 	defer freeStr(c1)
-	return takeString(C.nexpdf_pkcs12_info_json(b0, n0, c1))
+	r := C.nexpdf_pkcs12_info_json(b0, n0, c1)
+	return takeString(r)
 }
 
 // SignPKCS12 calls nexpdf_sign_pkcs12.
@@ -1154,7 +1425,9 @@ func (d *Document) SignPKCS12(p12 []byte, password string, optionsJson string) (
 	defer freeStr(c2)
 	c3 := cstr(optionsJson)
 	defer freeStr(c3)
-	return takeBytes(C.nexpdf_sign_pkcs12(d.ptr, b1, n1, c2, c3))
+	r := C.nexpdf_sign_pkcs12(d.ptr, b1, n1, c2, c3)
+	runtime.KeepAlive(d)
+	return takeBytes(r)
 }
 
 // AddLTV calls nexpdf_add_ltv.
@@ -1163,7 +1436,8 @@ func AddLTV(data []byte) ([]byte, error) {
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
 	b0, n0 := cbytes(data)
-	return takeBytes(C.nexpdf_add_ltv(b0, n0))
+	r := C.nexpdf_add_ltv(b0, n0)
+	return takeBytes(r)
 }
 
 // PrepareExternalSignature calls nexpdf_prepare_external_signature.
@@ -1172,9 +1446,10 @@ func AddLTV(data []byte) ([]byte, error) {
 //  1. nexpdf_prepare_external_signature -> PDF with an empty signature (options as for
 //     nexpdf_sign_pkcs12: name, reason, location, field, appearance).
 //  2. nexpdf_external_signature_data -> bytes to sign (DER signed attributes; sign their
-//     SHA-256 on devices that take a digest).
+//     SHA-256 on devices that take a digest). With a "policy", use
+//     nexpdf_external_signature_data_with_options and pass it (and "level") again.
 //  3. nexpdf_complete_external_signature -> signed PDF. algorithm: 0 RSA PKCS#1 v1.5 SHA-256,
-//     1 ECDSA SHA-256 (DER or raw r||s). options: {"tsa_url":"…","ltv":true}.
+//     1 ECDSA SHA-256 (DER or raw r||s). options: {"tsa_url":"…","level":"B-T","ltv":true,"policy":"…"}.
 func (d *Document) PrepareExternalSignature(cert []byte, optionsJson string) ([]byte, error) {
 	if d.ptr == nil {
 		return nil, errClosed
@@ -1185,7 +1460,9 @@ func (d *Document) PrepareExternalSignature(cert []byte, optionsJson string) ([]
 	b1, n1 := cbytes(cert)
 	c2 := cstr(optionsJson)
 	defer freeStr(c2)
-	return takeBytes(C.nexpdf_prepare_external_signature(d.ptr, b1, n1, c2))
+	r := C.nexpdf_prepare_external_signature(d.ptr, b1, n1, c2)
+	runtime.KeepAlive(d)
+	return takeBytes(r)
 }
 
 // ExternalSignatureData calls nexpdf_external_signature_data.
@@ -1195,7 +1472,21 @@ func ExternalSignatureData(prepared []byte, cert []byte) ([]byte, error) {
 	C.nexpdf_clear_error()
 	b0, n0 := cbytes(prepared)
 	b1, n1 := cbytes(cert)
-	return takeBytes(C.nexpdf_external_signature_data(b0, n0, b1, n1))
+	r := C.nexpdf_external_signature_data(b0, n0, b1, n1)
+	return takeBytes(r)
+}
+
+// ExternalSignatureDataWithOptions calls nexpdf_external_signature_data_with_options.
+func ExternalSignatureDataWithOptions(prepared []byte, cert []byte, optionsJson string) ([]byte, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(prepared)
+	b1, n1 := cbytes(cert)
+	c2 := cstr(optionsJson)
+	defer freeStr(c2)
+	r := C.nexpdf_external_signature_data_with_options(b0, n0, b1, n1, c2)
+	return takeBytes(r)
 }
 
 // CompleteExternalSignature calls nexpdf_complete_external_signature.
@@ -1208,7 +1499,8 @@ func CompleteExternalSignature(prepared []byte, cert []byte, signature []byte, a
 	b2, n2 := cbytes(signature)
 	c4 := cstr(optionsJson)
 	defer freeStr(c4)
-	return takeBytes(C.nexpdf_complete_external_signature(b0, n0, b1, n1, b2, n2, C.int32_t(algorithm), c4))
+	r := C.nexpdf_complete_external_signature(b0, n0, b1, n1, b2, n2, C.int32_t(algorithm), c4)
+	return takeBytes(r)
 }
 
 // VerifySignaturesWithRootsJSON calls nexpdf_verify_signatures_with_roots_json.
@@ -1219,7 +1511,8 @@ func VerifySignaturesWithRootsJSON(data []byte, rootsPem string) (string, error)
 	b0, n0 := cbytes(data)
 	c1 := cstr(rootsPem)
 	defer freeStr(c1)
-	return takeString(C.nexpdf_verify_signatures_with_roots_json(b0, n0, c1))
+	r := C.nexpdf_verify_signatures_with_roots_json(b0, n0, c1)
+	return takeString(r)
 }
 
 // CompareJSON calls nexpdf_compare_json.
@@ -1231,7 +1524,10 @@ func (d *Document) CompareJSON(b *Document, dpi float64) (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_compare_json(d.ptr, b.ptr, C.double(dpi)))
+	r := C.nexpdf_compare_json(d.ptr, b.ptr, C.double(dpi))
+	runtime.KeepAlive(d)
+	runtime.KeepAlive(b)
+	return takeString(r)
 }
 
 // CompareOverlayPNG calls nexpdf_compare_overlay_png.
@@ -1242,7 +1538,10 @@ func (d *Document) CompareOverlayPNG(b *Document, pageIndex int, dpi float64) ([
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeBytes(C.nexpdf_compare_overlay_png(d.ptr, b.ptr, C.size_t(pageIndex), C.double(dpi)))
+	r := C.nexpdf_compare_overlay_png(d.ptr, b.ptr, C.size_t(pageIndex), C.double(dpi))
+	runtime.KeepAlive(d)
+	runtime.KeepAlive(b)
+	return takeBytes(r)
 }
 
 // Optimize calls nexpdf_optimize.
@@ -1253,7 +1552,9 @@ func (d *Document) Optimize() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_optimize(d.ptr))
+	r := C.nexpdf_optimize(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // SubsetFonts calls nexpdf_subset_fonts.
@@ -1265,7 +1566,9 @@ func (d *Document) SubsetFonts() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_subset_fonts(d.ptr))
+	r := C.nexpdf_subset_fonts(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // TrimMemory calls nexpdf_trim_memory.
@@ -1276,7 +1579,9 @@ func (d *Document) TrimMemory() int {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return int(C.nexpdf_trim_memory(d.ptr))
+	r := C.nexpdf_trim_memory(d.ptr)
+	runtime.KeepAlive(d)
+	return int(r)
 }
 
 // MemoryUsageBytes calls nexpdf_memory_usage_bytes.
@@ -1287,7 +1592,9 @@ func (d *Document) MemoryUsageBytes() int {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return int(C.nexpdf_memory_usage_bytes(d.ptr))
+	r := C.nexpdf_memory_usage_bytes(d.ptr)
+	runtime.KeepAlive(d)
+	return int(r)
 }
 
 // OpenBytesWithPassword calls nexpdf_open_bytes_with_password.
@@ -1301,7 +1608,8 @@ func OpenBytesWithPassword(data []byte, password string) (*Document, error) {
 	b0, n0 := cbytes(data)
 	c1 := cstr(password)
 	defer freeStr(c1)
-	return adopt(C.nexpdf_open_bytes_with_password(b0, n0, c1))
+	r := C.nexpdf_open_bytes_with_password(b0, n0, c1)
+	return adopt(r)
 }
 
 // SecurityJSON calls nexpdf_security_json.
@@ -1313,21 +1621,28 @@ func (d *Document) SecurityJSON() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_security_json(d.ptr))
+	r := C.nexpdf_security_json(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // RemovePassword calls nexpdf_remove_password.
 // Removes protection; needs owner access (opened with the owner password, or `password`).
-func (d *Document) RemovePassword(password string) (int32, error) {
+//
+// Optional strings (*string; nil is NULL, String(s) a value):
+// password: nil tries no password (the document must already be open as owner); String("") tries the empty owner password.
+func (d *Document) RemovePassword(password *string) (int32, error) {
 	if d.ptr == nil {
 		return 0, errClosed
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(password)
+	c1 := cstrOpt(password)
 	defer freeStr(c1)
-	return checked(C.nexpdf_remove_password(d.ptr, c1))
+	r := C.nexpdf_remove_password(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AddInkSignature calls nexpdf_add_ink_signature.
@@ -1343,9 +1658,11 @@ func (d *Document) AddInkSignature(pageIndex int, colorHex string, strokeWidth f
 	C.nexpdf_clear_error()
 	c2 := cstr(colorHex)
 	defer freeStr(c2)
-	c4 := cstr(strokes)
+	c4 := cstrEmpty(strokes)
 	defer freeStr(c4)
-	return checked(C.nexpdf_add_ink_signature(d.ptr, C.size_t(pageIndex), c2, C.double(strokeWidth), c4))
+	r := C.nexpdf_add_ink_signature(d.ptr, C.size_t(pageIndex), c2, C.double(strokeWidth), c4)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AttachmentsJSON calls nexpdf_attachments_json.
@@ -1357,7 +1674,9 @@ func (d *Document) AttachmentsJSON() (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_attachments_json(d.ptr))
+	r := C.nexpdf_attachments_json(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // AttachmentData calls nexpdf_attachment_data.
@@ -1368,9 +1687,11 @@ func (d *Document) AttachmentData(name string) ([]byte, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(name)
+	c1 := cstrEmpty(name)
 	defer freeStr(c1)
-	return takeBytes(C.nexpdf_attachment_data(d.ptr, c1))
+	r := C.nexpdf_attachment_data(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return takeBytes(r)
 }
 
 // AddAttachment calls nexpdf_add_attachment.
@@ -1381,14 +1702,16 @@ func (d *Document) AddAttachment(name string, data []byte, mime string, descript
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(name)
+	c1 := cstrEmpty(name)
 	defer freeStr(c1)
 	b2, n2 := cbytes(data)
 	c3 := cstr(mime)
 	defer freeStr(c3)
 	c4 := cstr(description)
 	defer freeStr(c4)
-	return checked(C.nexpdf_add_attachment(d.ptr, c1, b2, n2, c3, c4))
+	r := C.nexpdf_add_attachment(d.ptr, c1, b2, n2, c3, c4)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // PageContentJSON calls nexpdf_page_content_json.
@@ -1401,7 +1724,9 @@ func (d *Document) PageContentJSON(page int) (string, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	return takeString(C.nexpdf_page_content_json(d.ptr, C.size_t(page)))
+	r := C.nexpdf_page_content_json(d.ptr, C.size_t(page))
+	runtime.KeepAlive(d)
+	return takeString(r)
 }
 
 // EditText calls nexpdf_edit_text.
@@ -1412,11 +1737,13 @@ func (d *Document) EditText(page int, id string, changeJson string) (int32, erro
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c2 := cstr(id)
+	c2 := cstrEmpty(id)
 	defer freeStr(c2)
-	c3 := cstr(changeJson)
+	c3 := cstrEmpty(changeJson)
 	defer freeStr(c3)
-	return checked(C.nexpdf_edit_text(d.ptr, C.size_t(page), c2, c3))
+	r := C.nexpdf_edit_text(d.ptr, C.size_t(page), c2, c3)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AddPageText calls nexpdf_add_page_text.
@@ -1427,9 +1754,11 @@ func (d *Document) AddPageText(page int, json string) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c2 := cstr(json)
+	c2 := cstrEmpty(json)
 	defer freeStr(c2)
-	return checked(C.nexpdf_add_page_text(d.ptr, C.size_t(page), c2))
+	r := C.nexpdf_add_page_text(d.ptr, C.size_t(page), c2)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // DeleteContent calls nexpdf_delete_content.
@@ -1440,9 +1769,11 @@ func (d *Document) DeleteContent(page int, id string) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c2 := cstr(id)
+	c2 := cstrEmpty(id)
 	defer freeStr(c2)
-	return checked(C.nexpdf_delete_content(d.ptr, C.size_t(page), c2))
+	r := C.nexpdf_delete_content(d.ptr, C.size_t(page), c2)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // TransformImage calls nexpdf_transform_image.
@@ -1453,9 +1784,11 @@ func (d *Document) TransformImage(page int, id string, llx float64, lly float64,
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c2 := cstr(id)
+	c2 := cstrEmpty(id)
 	defer freeStr(c2)
-	return checked(C.nexpdf_transform_image(d.ptr, C.size_t(page), c2, C.double(llx), C.double(lly), C.double(urx), C.double(ury)))
+	r := C.nexpdf_transform_image(d.ptr, C.size_t(page), c2, C.double(llx), C.double(lly), C.double(urx), C.double(ury))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // ReplaceImage calls nexpdf_replace_image.
@@ -1466,10 +1799,12 @@ func (d *Document) ReplaceImage(page int, id string, rgb []byte, width uint32, h
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c2 := cstr(id)
+	c2 := cstrEmpty(id)
 	defer freeStr(c2)
 	b3, n3 := cbytes(rgb)
-	return checked(C.nexpdf_replace_image(d.ptr, C.size_t(page), c2, b3, n3, C.uint32_t(width), C.uint32_t(height)))
+	r := C.nexpdf_replace_image(d.ptr, C.size_t(page), c2, b3, n3, C.uint32_t(width), C.uint32_t(height))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // RemoveAttachment calls nexpdf_remove_attachment.
@@ -1480,9 +1815,11 @@ func (d *Document) RemoveAttachment(name string) (int32, error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c1 := cstr(name)
+	c1 := cstrEmpty(name)
 	defer freeStr(c1)
-	return checked(C.nexpdf_remove_attachment(d.ptr, c1))
+	r := C.nexpdf_remove_attachment(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return checked(r)
 }
 
 // AddFileAttachmentAnnot calls nexpdf_add_file_attachment_annot.
@@ -1494,12 +1831,1110 @@ func (d *Document) AddFileAttachmentAnnot(pageIndex int, x float64, y float64, n
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	C.nexpdf_clear_error()
-	c4 := cstr(name)
+	c4 := cstrEmpty(name)
 	defer freeStr(c4)
 	b5, n5 := cbytes(data)
 	c6 := cstr(mime)
 	defer freeStr(c6)
 	c7 := cstr(description)
 	defer freeStr(c7)
-	return checked(C.nexpdf_add_file_attachment_annot(d.ptr, C.size_t(pageIndex), C.double(x), C.double(y), c4, b5, n5, c6, c7))
+	r := C.nexpdf_add_file_attachment_annot(d.ptr, C.size_t(pageIndex), C.double(x), C.double(y), c4, b5, n5, c6, c7)
+	runtime.KeepAlive(d)
+	return checked(r)
+}
+
+// TemplateDOCXToPdf calls nexpdf_template_docx_to_pdf.
+// Fills a Word template and converts it to PDF. NULL on failure.
+func TemplateDOCXToPdf(templateBytes []byte, dataJson string, optionsJson string) (*Document, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(templateBytes)
+	c1 := cstr(dataJson)
+	defer freeStr(c1)
+	c2 := cstr(optionsJson)
+	defer freeStr(c2)
+	r := C.nexpdf_template_docx_to_pdf(b0, n0, c1, c2)
+	return adopt(r)
+}
+
+// TemplateDOCXFill calls nexpdf_template_docx_fill.
+// Fills a Word template; returns the new .docx (empty on failure). Free with nexpdf_free_bytes.
+func TemplateDOCXFill(templateBytes []byte, dataJson string) ([]byte, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(templateBytes)
+	c1 := cstr(dataJson)
+	defer freeStr(c1)
+	r := C.nexpdf_template_docx_fill(b0, n0, c1)
+	return takeBytes(r)
+}
+
+// TemplateHTMLToPdf calls nexpdf_template_html_to_pdf.
+// Fills an HTML template (values HTML-escaped, {{{raw}}} not) and converts it to PDF. NULL on failure.
+func TemplateHTMLToPdf(htmlUtf8 string, dataJson string, optionsJson string) (*Document, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c0 := cstrEmpty(htmlUtf8)
+	defer freeStr(c0)
+	c1 := cstr(dataJson)
+	defer freeStr(c1)
+	c2 := cstr(optionsJson)
+	defer freeStr(c2)
+	r := C.nexpdf_template_html_to_pdf(c0, c1, c2)
+	return adopt(r)
+}
+
+// TemplateFillPdf calls nexpdf_template_fill_pdf.
+// Fills a PDF template in place: AcroForm fields by name (dotted names follow the data),
+//
+//	placeholders in page text lines, then flattens with {"flatten":true}. Rows that no longer
+//	fit break onto new pages; {"header_height":pt,"footer_height":pt} (default: no header, a
+//	72 pt footer) mark the text rows and graphics at the top / bottom edge that repeat in place
+//	on every page. Returns the number of fields and text lines filled, or -1.
+func (d *Document) TemplateFillPdf(dataJson string, optionsJson string) (int32, error) {
+	if d.ptr == nil {
+		return 0, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstr(dataJson)
+	defer freeStr(c1)
+	c2 := cstr(optionsJson)
+	defer freeStr(c2)
+	r := C.nexpdf_template_fill_pdf(d.ptr, c1, c2)
+	runtime.KeepAlive(d)
+	return checked(r)
+}
+
+// AddDocumentTimestamp calls nexpdf_add_document_timestamp.
+// Adds a document time-stamp from a TSA. options: {"tsa_url":"http://…" (required),
+//
+//	"hash":"SHA-256"|"SHA-384"|"SHA-512","field":"Timestamp1","reserved":16384,"ltv":true}.
+//	With "ltv" the certificates / OCSP / CRLs of every earlier signature and time-stamp go
+//	into /DSS first: B-LTA after a B-T signature, or archive renewal of a B-LTA file.
+func (d *Document) AddDocumentTimestamp(optionsJson string) ([]byte, error) {
+	if d.ptr == nil {
+		return nil, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstr(optionsJson)
+	defer freeStr(c1)
+	r := C.nexpdf_add_document_timestamp(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return takeBytes(r)
+}
+
+// AddDocumentTimestampBytes calls nexpdf_add_document_timestamp_bytes.
+// nexpdf_add_document_timestamp for the bytes of a PDF file (e.g. straight from nexpdf_sign_pkcs12).
+func AddDocumentTimestampBytes(data []byte, optionsJson string) ([]byte, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	c1 := cstr(optionsJson)
+	defer freeStr(c1)
+	r := C.nexpdf_add_document_timestamp_bytes(b0, n0, c1)
+	return takeBytes(r)
+}
+
+// PrepareDocumentTimestamp calls nexpdf_prepare_document_timestamp.
+// Document time-stamp from your own TSA or HSM, in steps that need no state in between:
+//  1. nexpdf_prepare_document_timestamp -> PDF with an empty time-stamp (options as above,
+//     without tsa_url).
+//  2. nexpdf_document_timestamp_request -> DER TimeStampReq (hash NULL = SHA-256), to POST as
+//     application/timestamp-query.
+//  3. nexpdf_complete_document_timestamp -> time-stamped PDF; token is the DER TimeStampResp or
+//     TimeStampToken, which must verify and match the document.
+func (d *Document) PrepareDocumentTimestamp(optionsJson string) ([]byte, error) {
+	if d.ptr == nil {
+		return nil, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstr(optionsJson)
+	defer freeStr(c1)
+	r := C.nexpdf_prepare_document_timestamp(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return takeBytes(r)
+}
+
+// DocumentTimestampRequest calls nexpdf_document_timestamp_request.
+func DocumentTimestampRequest(prepared []byte, hash string) ([]byte, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(prepared)
+	c1 := cstr(hash)
+	defer freeStr(c1)
+	r := C.nexpdf_document_timestamp_request(b0, n0, c1)
+	return takeBytes(r)
+}
+
+// CompleteDocumentTimestamp calls nexpdf_complete_document_timestamp.
+func CompleteDocumentTimestamp(prepared []byte, token []byte) ([]byte, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(prepared)
+	b1, n1 := cbytes(token)
+	r := C.nexpdf_complete_document_timestamp(b0, n0, b1, n1)
+	return takeBytes(r)
+}
+
+// ReplyToAnnotation calls nexpdf_reply_to_annotation.
+// Reply by author to an annotation (or to another reply). Returns the reply's object number
+//
+//	(generation 0), or 0.
+func (d *Document) ReplyToAnnotation(pageIndex int, num uint32, generation uint16, author string, text string) (int32, error) {
+	if d.ptr == nil {
+		return 0, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c4 := cstr(author)
+	defer freeStr(c4)
+	c5 := cstrEmpty(text)
+	defer freeStr(c5)
+	r := C.nexpdf_reply_to_annotation(d.ptr, C.size_t(pageIndex), C.uint32_t(num), C.uint16_t(generation), c4, c5)
+	runtime.KeepAlive(d)
+	return checked(r)
+}
+
+// AnnotationRepliesJSON calls nexpdf_annotation_replies_json.
+// The thread under an annotation, oldest first, replies to replies included:
+//
+//	[{"num","gen","in_reply_to":{"num","gen"},"author","date" (ISO 8601),"text","state","state_model"}].
+//	state / state_model are null for plain replies. NULL on failure.
+func (d *Document) AnnotationRepliesJSON(pageIndex int, num uint32, generation uint16) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	r := C.nexpdf_annotation_replies_json(d.ptr, C.size_t(pageIndex), C.uint32_t(num), C.uint16_t(generation))
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// SetAnnotationState calls nexpdf_set_annotation_state.
+// Sets a reviewer's state: "Accepted", "Rejected", "Cancelled", "Completed", "None" (Review)
+//
+//	or "Marked", "Unmarked" (Marked), as a hidden state reply. Returns its object number, or 0.
+func (d *Document) SetAnnotationState(pageIndex int, num uint32, generation uint16, author string, state string) (int32, error) {
+	if d.ptr == nil {
+		return 0, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c4 := cstr(author)
+	defer freeStr(c4)
+	c5 := cstr(state)
+	defer freeStr(c5)
+	r := C.nexpdf_set_annotation_state(d.ptr, C.size_t(pageIndex), C.uint32_t(num), C.uint16_t(generation), c4, c5)
+	runtime.KeepAlive(d)
+	return checked(r)
+}
+
+// ExtractTablesJSON calls nexpdf_extract_tables_json.
+// Tables of page_index (or of every page when page_index < 0): ruled tables from the page's
+//
+//	lines and rectangles (merged cells as row_span / col_span; missing column lines inferred from
+//	the text) and unruled tables from column-aligned words. Returns {"tables":[{"page","bbox",
+//	"kind":"ruled"|"unruled","n_rows","n_cols","header_rows","rotation","pages","row_pages",
+//	"rows":[[{"text","bbox","row","col","row_span","col_span"}]],"csv","markdown"}]}. Rotated
+//	tables report their text direction in "rotation" (degrees); over every page, a table that
+//	continues on the next page is merged ("pages", and "row_pages" per row). options_json may be
+//	NULL: {"ruled":true,"unruled":true,"min_unruled_lines":2,"merge_pages":true}.
+func (d *Document) ExtractTablesJSON(pageIndex int32, optionsJson string) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c2 := cstr(optionsJson)
+	defer freeStr(c2)
+	r := C.nexpdf_extract_tables_json(d.ptr, C.int32_t(pageIndex), c2)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// ExtractKeyValuesJSON calls nexpdf_extract_key_values_json.
+// Label / value pairs from the layout ("Invoice no.: 123", a label above its value, labelled
+//
+//	cells) and typed entities (date, amount with currency, iban, email, phone, vat) with
+//	normalised values. Returns {"pairs":[{"key","name","value","type","normalized","currency"?,
+//	"page","key_bbox","value_bbox","source"}],"entities":[{"type","text","normalized",
+//	"currency"?,"page","bbox"}]}. options_json may be NULL: {"pages":[0],"date_order":"dmy"|"mdy"}.
+func (d *Document) ExtractKeyValuesJSON(optionsJson string) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstr(optionsJson)
+	defer freeStr(c1)
+	r := C.nexpdf_extract_key_values_json(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// ExtractionPromptJSON calls nexpdf_extraction_prompt_json.
+// A prompt for extracting schema_json (JSON Schema, or shorthand like {"total":"number",
+//
+//	"date":"date","items":[{"description":"string"}]}) with the language model of your choice:
+//	page text in reading order, tables as Markdown and detected key-values. Returns {"system",
+//	"prompt","response_schema","pages","truncated","chars"}; send system + prompt to the model.
+//	options_json may be NULL: {"max_chars":60000,"pages":[...],"tables":true,"key_values":true,
+//	"instructions":"..."}. The engine makes no network calls.
+func (d *Document) ExtractionPromptJSON(schemaJson string, optionsJson string) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstrEmpty(schemaJson)
+	defer freeStr(c1)
+	c2 := cstr(optionsJson)
+	defer freeStr(c2)
+	r := C.nexpdf_extraction_prompt_json(d.ptr, c1, c2)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// ExtractionValidateJSON calls nexpdf_extraction_validate_json.
+// Validates and coerces a model's answer (JSON, fenced JSON or JSON in prose) against
+//
+//	schema_json: types, required fields, enums, number and date normalisation. With doc (may be
+//	NULL) each value is grounded on the pages. Returns {"valid","value","errors":[{"path",
+//	"message"}],"warnings":[...],"fields":[{"path","value","found","page"?,"bbox"?,
+//	"match":"exact"|"normalized"}]}.
+func (d *Document) ExtractionValidateJSON(schemaJson string, answerJson string) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstrEmpty(schemaJson)
+	defer freeStr(c1)
+	c2 := cstrEmpty(answerJson)
+	defer freeStr(c2)
+	r := C.nexpdf_extraction_validate_json(d.ptr, c1, c2)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// ClassifyDocumentJSON calls nexpdf_classify_document_json.
+// Classifies the document into one of labels_json (["invoice","contract"] or
+//
+//	[{"label","keywords":[...],"description"}]; known labels have built-in keywords). Returns
+//	{"label"|null,"scores":[{"label","score","confidence","matched"}],"system","prompt",
+//	"response_schema"}, the prompt being for LLM classification.
+func (d *Document) ClassifyDocumentJSON(labelsJson string) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstrEmpty(labelsJson)
+	defer freeStr(c1)
+	r := C.nexpdf_classify_document_json(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// XfaInfoJSON calls nexpdf_xfa_info_json.
+// {"has_xfa","dynamic","field_count","acroform_field_count","data_value_count","packets":[…]}
+func (d *Document) XfaInfoJSON() (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	r := C.nexpdf_xfa_info_json(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// XfaExportData calls nexpdf_xfa_export_data.
+// format "xml" (default when NULL: the data document, <form1>…</form1>) or "json" (flat
+//
+//	{"path":"value"}). NULL when the document has no XFA.
+func (d *Document) XfaExportData(format string) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstrEmpty(format)
+	defer freeStr(c1)
+	r := C.nexpdf_xfa_export_data(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// XfaImportData calls nexpdf_xfa_import_data.
+// XML replaces the data; JSON (flat paths or nested objects) sets the given values, creating
+//
+//	repeated groups. Static forms get their AcroForm fields updated too. Values imported, or -1.
+func (d *Document) XfaImportData(data string, format string) (int32, error) {
+	if d.ptr == nil {
+		return 0, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstrEmpty(data)
+	defer freeStr(c1)
+	c2 := cstrEmpty(format)
+	defer freeStr(c2)
+	r := C.nexpdf_xfa_import_data(d.ptr, c1, c2)
+	runtime.KeepAlive(d)
+	return checked(r)
+}
+
+// XfaToAcroform calls nexpdf_xfa_to_acroform.
+// Converts to a plain AcroForm PDF and removes XFA; dynamic forms are laid out from the
+//
+//	template into new pages. Number of AcroForm fields, or -1.
+func (d *Document) XfaToAcroform() (int32, error) {
+	if d.ptr == nil {
+		return 0, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	r := C.nexpdf_xfa_to_acroform(d.ptr)
+	runtime.KeepAlive(d)
+	return checked(r)
+}
+
+// XfaFlatten calls nexpdf_xfa_flatten.
+// Converts and flattens: a plain PDF with the values drawn. Flattened widgets, or -1.
+func (d *Document) XfaFlatten() (int32, error) {
+	if d.ptr == nil {
+		return 0, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	r := C.nexpdf_xfa_flatten(d.ptr)
+	runtime.KeepAlive(d)
+	return checked(r)
+}
+
+// XfaRemove calls nexpdf_xfa_remove.
+// Removes XFA, keeping the AcroForm fields and pages: 1 removed, 0 no XFA, -1 error.
+func (d *Document) XfaRemove() (int32, error) {
+	if d.ptr == nil {
+		return 0, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	r := C.nexpdf_xfa_remove(d.ptr)
+	runtime.KeepAlive(d)
+	return checked(r)
+}
+
+// XfaToAcroformJSON calls nexpdf_xfa_to_acroform_json.
+// Converts to AcroForm with options_json {"scripts":true,"flatten":false} (NULL: defaults).
+//
+//	Returns {"flattened","fields","pages","warnings":[…],"validation_errors":[{"som","test",
+//	"severity","message"}]}, NULL on error.
+func (d *Document) XfaToAcroformJSON(optionsJson string) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstr(optionsJson)
+	defer freeStr(c1)
+	r := C.nexpdf_xfa_to_acroform_json(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// XfaRunScriptsJSON calls nexpdf_xfa_run_scripts_json.
+// Runs initialize/calculate/validate and stores calculated values in the data. Returns
+//
+//	{"data_changed","warnings":[…],"validation_errors":[…]}, NULL on error.
+func (d *Document) XfaRunScriptsJSON() (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	r := C.nexpdf_xfa_run_scripts_json(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// RegisterFallbackFont calls nexpdf_register_fallback_font.
+// Registers a TrueType/OpenType font (or .ttc) used for text the bundled fonts cannot show
+//
+//	(CJK, Arabic, …) when XFA forms are laid out; the data is copied. 1, or -1.
+func RegisterFallbackFont(data []byte) (int32, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	r := C.nexpdf_register_fallback_font(b0, n0)
+	return checked(r)
+}
+
+// CompareTextJSON calls nexpdf_compare_text_json.
+// Word-level text comparison of a (old) and b (new) (module: viewer). options_json may be NULL:
+//
+//	{"ignore_case":false,"ignore_punctuation":false,"detect_moves":true,"min_move_words":3,
+//	 "align":"document"|"index","page_map":[[old_page,new_page],…]}. Returns
+//	{"pages_old","pages_new","summary":{"words_old","words_new","words_equal","inserted","deleted",
+//	 "replaced","moved","words_inserted","words_deleted","words_moved","similarity","truncated"},
+//	 "changes":[{"type":"inserted"|"deleted"|"replaced"|"moved","old_text","new_text","old_page",
+//	 "new_page","old_rects":[{"page","rect":[llx,lly,urx,ury]}],"new_rects":[…]}]}.
+func (d *Document) CompareTextJSON(b *Document, optionsJson string) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c2 := cstr(optionsJson)
+	defer freeStr(c2)
+	r := C.nexpdf_compare_text_json(d.ptr, b.ptr, c2)
+	runtime.KeepAlive(d)
+	runtime.KeepAlive(b)
+	return takeString(r)
+}
+
+// CompareAnnotate calls nexpdf_compare_annotate.
+// The comparison as a new PDF with highlight annotations (module: viewer): deleted words red on
+//
+//	the old pages, inserted green on the new pages, moved blue. Options: those above plus
+//	"output":"both" (old pages then new pages, default)|"old"|"new"|"side_by_side" (one wide page
+//	per page pair, marks burnt in), "author", "deleted_color"/"inserted_color"/"moved_color"
+//	("#RRGGBB"). Open the result with nexpdf_open_bytes.
+func (d *Document) CompareAnnotate(b *Document, optionsJson string) ([]byte, error) {
+	if d.ptr == nil {
+		return nil, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c2 := cstr(optionsJson)
+	defer freeStr(c2)
+	r := C.nexpdf_compare_annotate(d.ptr, b.ptr, c2)
+	runtime.KeepAlive(d)
+	runtime.KeepAlive(b)
+	return takeBytes(r)
+}
+
+// ReadBarcodesJSON calls nexpdf_read_barcodes_json.
+// Renders page_index (every page when < 0) and reads its barcodes (module: conversion).
+//
+//	options_json may be NULL: {"formats":["qr_code","data_matrix","aztec","pdf_417","code_128",
+//	"code_39","code_93","ean_13","ean_8","upc_a","upc_e","itf","codabar",…],"dpi":200,
+//	"try_harder":true,"pure_barcode":false,"multiple":true,"tile_scan":true}. Returns
+//	[{"format","text","bytes_base64","page","rect":[llx,lly,urx,ury],"points":[[x,y],…]}] in PDF
+//	points; bytes_base64 is the raw payload of 2D codes, null for linear codes.
+func (d *Document) ReadBarcodesJSON(pageIndex int32, optionsJson string) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c2 := cstr(optionsJson)
+	defer freeStr(c2)
+	r := C.nexpdf_read_barcodes_json(d.ptr, C.int32_t(pageIndex), c2)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// ReadBarcodesImageJSON calls nexpdf_read_barcodes_image_json.
+// Same for a PNG or JPEG image (module: conversion); rect and points in pixels (origin top-left),
+//
+//	page null.
+func ReadBarcodesImageJSON(data []byte, optionsJson string) (string, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	c1 := cstr(optionsJson)
+	defer freeStr(c1)
+	r := C.nexpdf_read_barcodes_image_json(b0, n0, c1)
+	return takeString(r)
+}
+
+// AddBarcode calls nexpdf_add_barcode.
+// Draws text as a vector barcode (white background, quiet zone) into the rectangle in PDF points
+//
+//	(module: editor). format: "qr_code", "data_matrix", "aztec", "pdf_417", "code_128",
+//	"code_39", "code_93", "ean_13" (12 digits + computed check digit, or 13), "ean_8", "upc_a",
+//	"upc_e", "itf", "codabar", "telepen". EAN / UPC get their digits printed under the bars.
+func (d *Document) AddBarcode(pageIndex int, llx float64, lly float64, urx float64, ury float64, format string, text string) (int32, error) {
+	if d.ptr == nil {
+		return 0, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c6 := cstrEmpty(format)
+	defer freeStr(c6)
+	c7 := cstrEmpty(text)
+	defer freeStr(c7)
+	r := C.nexpdf_add_barcode(d.ptr, C.size_t(pageIndex), C.double(llx), C.double(lly), C.double(urx), C.double(ury), c6, c7)
+	runtime.KeepAlive(d)
+	return checked(r)
+}
+
+// OCRLoadModel calls nexpdf_ocr_load_model.
+// Loads an ONNX model and registers it. `options_json`: {"kind":"detection"|"recognition"|"classification",
+//
+//	"languages":"ar+fa+ur","name":"arabic","input_height":48,"max_side":1536}. A recognition
+//	model needs its character dictionary (UTF-8, one symbol per line); a detection model takes
+//	NULL, and so does a text-direction classifier (0°/180°). A model of the same kind and name replaces the earlier one. 1, or 0 (last error).
+func OCRLoadModel(optionsJson string, model []byte, dictionary string) (int32, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c0 := cstr(optionsJson)
+	defer freeStr(c0)
+	b1, n1 := cbytes(model)
+	c2 := cstr(dictionary)
+	defer freeStr(c2)
+	r := C.nexpdf_ocr_load_model(c0, b1, n1, c2)
+	return checked(r)
+}
+
+// OCRModelsJSON calls nexpdf_ocr_models_json.
+// [{"kind","name","languages":["ar",...],"symbols","size"}]
+func OCRModelsJSON() (string, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	r := C.nexpdf_ocr_models_json()
+	return takeString(r)
+}
+
+// OCRUnloadModels calls nexpdf_ocr_unload_models.
+// Unloads the models of any of `languages` ("ar+fa"); NULL or "" unloads all. Count removed.
+func OCRUnloadModels(languages string) (int32, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c0 := cstr(languages)
+	defer freeStr(c0)
+	r := C.nexpdf_ocr_unload_models(c0)
+	return checked(r)
+}
+
+// SyncExportJSON calls nexpdf_sync_export_json.
+// Changes (from any client) with a Lamport clock above since_version:
+//
+//	{"format":"nexpdf-sync/1","client","clock","changes":[{"id","type","version":{"lamport","client"},"deleted","hash","data"}]}.
+func (d *Document) SyncExportJSON(sinceVersion uint64) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	r := C.nexpdf_sync_export_json(d.ptr, C.uint64_t(sinceVersion))
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// SyncExportLocalJSON calls nexpdf_sync_export_local_json.
+// Only the changes made under this document's client id above since_version (what a client
+//
+//	pushes); pass the returned "clock" as since_version next time.
+func (d *Document) SyncExportLocalJSON(sinceVersion uint64) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	r := C.nexpdf_sync_export_local_json(d.ptr, C.uint64_t(sinceVersion))
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// SyncApplyJSON calls nexpdf_sync_apply_json.
+// Applies remote changes, last writer wins per record (higher Lamport clock, then higher
+//
+//	client id). Returns {"ok","clock","applied":[ids],"ignored":[ids],"conflicts":[{"id","winner","local","remote"}],"errors":[{"id","error"}]}.
+func (d *Document) SyncApplyJSON(changesJson string) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstrEmpty(changesJson)
+	defer freeStr(c1)
+	r := C.nexpdf_sync_apply_json(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// SyncSnapshotJSON calls nexpdf_sync_snapshot_json.
+// Every record with its version, base records and tombstones included.
+func (d *Document) SyncSnapshotJSON() (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	r := C.nexpdf_sync_snapshot_json(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// SyncSetClientId calls nexpdf_sync_set_client_id.
+// Client id ([A-Za-z0-9-_.:@], 1-64) this copy versions its changes under. Returns 1 on success.
+func (d *Document) SyncSetClientId(clientId string) (int32, error) {
+	if d.ptr == nil {
+		return 0, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstrEmpty(clientId)
+	defer freeStr(c1)
+	r := C.nexpdf_sync_set_client_id(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return checked(r)
+}
+
+// ValidatePDFAJSON calls nexpdf_validate_pdfa_json.
+// Rule-based PDF/A validation (ISO 19005-1 to -4). level: "1a" "1b" "2a" "2b" "2u" "3a" "3b"
+//
+//	"3u" "4" "4e" "4f" (also "PDF/A-2b"); NULL or "" uses the level the document declares, else 2b.
+//	Returns {"compliant":bool,"level":"PDF/A-2b","failures":[{"clause":"6.2.11.4.1","message",
+//	"page":1|null,"object":"12 0 R"|null}]}, NULL on failure. Free with nexpdf_free_string.
+func (d *Document) ValidatePDFAJSON(level string) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstr(level)
+	defer freeStr(c1)
+	r := C.nexpdf_validate_pdfa_json(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// ValidatePdfuaJSON calls nexpdf_validate_pdfua_json.
+// PDF/UA validation (ISO 14289): the part the document declares (2 selects PDF/UA-2), else
+//
+//	PDF/UA-1. Same JSON as nexpdf_validate_pdfa_json with "level" "PDF/UA-1" or "PDF/UA-2".
+func (d *Document) ValidatePdfuaJSON() (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	r := C.nexpdf_validate_pdfua_json(d.ptr)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// ConvertPDFALevel calls nexpdf_convert_pdfa_level.
+// Converts to a PDF/A level (as above; NULL or "" is 2b). Level A tags the document first.
+//
+//	1 when the result validates against the level; 0 otherwise, and nexpdf_last_error() lists
+//	the clauses still failed (the fixes that could be made are kept).
+func (d *Document) ConvertPDFALevel(level string) (int32, error) {
+	if d.ptr == nil {
+		return 0, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstr(level)
+	defer freeStr(c1)
+	r := C.nexpdf_convert_pdfa_level(d.ptr, c1)
+	runtime.KeepAlive(d)
+	return checked(r)
+}
+
+// SignatureTimestampRequest calls nexpdf_signature_timestamp_request.
+// DER TimeStampReq over the value of the last signature (hash NULL = SHA-256). The signature
+//
+//	must cover the whole file. Free with nexpdf_free_bytes.
+func SignatureTimestampRequest(data []byte, hash string) ([]byte, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	c1 := cstr(hash)
+	defer freeStr(c1)
+	r := C.nexpdf_signature_timestamp_request(b0, n0, c1)
+	return takeBytes(r)
+}
+
+// AddSignatureTimestamp calls nexpdf_add_signature_timestamp.
+// Stores a DER TimeStampResp or TimeStampToken in the last signature (signed bytes unchanged).
+//
+//	The token must verify and be issued for that signature. Returns the PDF.
+func AddSignatureTimestamp(data []byte, token []byte) ([]byte, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	b1, n1 := cbytes(token)
+	r := C.nexpdf_add_signature_timestamp(b0, n0, b1, n1)
+	return takeBytes(r)
+}
+
+// LTVRequestsJSON calls nexpdf_ltv_requests_json.
+// HTTP requests nexpdf_add_ltv still needs: [{"method":"POST","url","content_type","body":"<base64>"}]
+//
+//	given responses_json (NULL at first): the same objects plus "response":"<base64>" or, for a
+//	request that failed, "error":"HTTP 404". [] when nothing is missing.
+func LTVRequestsJSON(data []byte, responsesJson string) (string, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	c1 := cstr(responsesJson)
+	defer freeStr(c1)
+	r := C.nexpdf_ltv_requests_json(b0, n0, c1)
+	return takeString(r)
+}
+
+// AddLTVWithResponses calls nexpdf_add_ltv_with_responses.
+// nexpdf_add_ltv with the fetched answers (missing ones count as failed): adds /DSS as an
+//
+//	incremental update and returns the PDF.
+func AddLTVWithResponses(data []byte, responsesJson string) ([]byte, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	c1 := cstr(responsesJson)
+	defer freeStr(c1)
+	r := C.nexpdf_add_ltv_with_responses(b0, n0, c1)
+	return takeBytes(r)
+}
+
+// PageWordsJSON calls nexpdf_page_words_json.
+// The words of page_index with exact boxes from the fonts' glyph widths and the text state:
+//
+//	{"page","words":[{"text","bbox":[llx,lly,urx,ury],"quad":[x0,y0,x1,y1,x2,y2,x3,y3],"font",
+//	"size","angle","line"}]}; quad runs baseline start, baseline end, top end, top start, so it
+//	follows rotated text. options_json may be NULL; {"glyphs":true} adds "glyphs":[{"text",
+//	"bbox","quad","code"}]. NULL on failure. Free with nexpdf_free_string.
+func (d *Document) PageWordsJSON(pageIndex int, optionsJson string) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c2 := cstr(optionsJson)
+	defer freeStr(c2)
+	r := C.nexpdf_page_words_json(d.ptr, C.size_t(pageIndex), c2)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// AddBarcodeEx calls nexpdf_add_barcode_ex.
+// Draws text as a vector barcode like nexpdf_add_barcode (module: editor), with options_json
+//
+//	(may be NULL): {"human_readable":"auto"|"always"|"never","quiet_zone":10,"background":true,
+//	"color":"#000000"}. "auto" prints the digits under EAN-13, EAN-8, UPC-A and UPC-E in the
+//	standard layout; "always" also prints the text under other linear codes. Returns 1 on success.
+func (d *Document) AddBarcodeEx(pageIndex int, llx float64, lly float64, urx float64, ury float64, format string, text string, optionsJson string) (int32, error) {
+	if d.ptr == nil {
+		return 0, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c6 := cstrEmpty(format)
+	defer freeStr(c6)
+	c7 := cstrEmpty(text)
+	defer freeStr(c7)
+	c8 := cstr(optionsJson)
+	defer freeStr(c8)
+	r := C.nexpdf_add_barcode_ex(d.ptr, C.size_t(pageIndex), C.double(llx), C.double(lly), C.double(urx), C.double(ury), c6, c7, c8)
+	runtime.KeepAlive(d)
+	return checked(r)
+}
+
+// TemplateDOCXFillWith calls nexpdf_template_docx_fill_with.
+// nexpdf_template_docx_fill with options_json (NULL = defaults): "strict" (a missing field
+//
+//	fails, naming it and where the tag is) and "locale" (en, pt, pt-BR, es, fr, de, it, nl, ...:
+//	month/day names and separators of date, number, currency and percent). Returns the filled
+//	.docx, empty on failure. Free with nexpdf_free_bytes.
+func TemplateDOCXFillWith(templateBytes []byte, dataJson string, optionsJson string) ([]byte, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(templateBytes)
+	c1 := cstr(dataJson)
+	defer freeStr(c1)
+	c2 := cstr(optionsJson)
+	defer freeStr(c2)
+	r := C.nexpdf_template_docx_fill_with(b0, n0, c1, c2)
+	return takeBytes(r)
+}
+
+// ValidateLtaJSON calls nexpdf_validate_lta_json.
+// Full PAdES-B-LTA validation: for every document time-stamp, whether the /DSS of the revision
+//
+//	it time-stamps holds every certificate and revocation entry (OCSP / CRL) for the chains of
+//	the earlier signatures, their signature time-stamp authorities and earlier document
+//	time-stamps. trust_roots_pem (nullable): PEM roots that need not be in the /DSS. Returns
+//	{"complete":bool,"timestamps":[{"field","time","valid","has_dss","complete","covers":[field],
+//	"issues":[{"field","role":"signer"|"signature-timestamp"|"document-timestamp","subject",
+//	"kind":"missing-certificate"|"missing-revocation"|"revoked"|"ocsp-bad-signature"|
+//	"ocsp-unauthorized-responder"|"ocsp-untrusted-responder"|"ocsp-not-current"|
+//	"ocsp-unknown-status"}]}]}. OCSP responses are verified: signature, responder (the issuing
+//	CA or a certificate it delegated with id-kp-OCSPSigning), responder chain to the roots,
+//	thisUpdate/nextUpdate around the time-stamp that protects the /DSS, and status; a rejected
+//	response is reported with its reason plus "missing-revocation" unless other data covers
+//	the certificate. NULL on failure. Free with nexpdf_free_string.
+func ValidateLtaJSON(data []byte, trustRootsPem string) (string, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	c1 := cstr(trustRootsPem)
+	defer freeStr(c1)
+	r := C.nexpdf_validate_lta_json(b0, n0, c1)
+	return takeString(r)
+}
+
+// ConvertPDFAJSON calls nexpdf_convert_pdfa_json.
+// Converts to a PDF/A level ("1a" ... "4f"; NULL or "" is 2b) and returns the report:
+//
+//	{"level","compliant","fixed":[...],"substitutions":[{"original","substitute","exact",
+//	"widths_adjusted"}],"remaining":[{"clause","message","page","object"}]}. flatten_dpi: the
+//	resolution PDF/A-1 transparency is flattened at (<= 0 selects 300); substitute_fonts 0
+//	leaves non-embedded non-standard fonts alone. NULL on failure. Free with nexpdf_free_string.
+func (d *Document) ConvertPDFAJSON(level string, flattenDpi float64, substituteFonts int32) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstr(level)
+	defer freeStr(c1)
+	r := C.nexpdf_convert_pdfa_json(d.ptr, c1, C.double(flattenDpi), C.int32_t(substituteFonts))
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// ConvertPdfuaJSON calls nexpdf_convert_pdfua_json.
+// Converts to PDF/UA-1 or PDF/UA-2 (part 1 or 2): tags an untagged document, embeds fonts and,
+//
+//	for part 2, uses the PDF 2.0 structure namespace, structure destinations and the annotation
+//	rules. lang (NULL or "" is "en-US") applies when the document has no language. Returns
+//	{"profile","compliant","fixed":[...],"warnings":[...],"substitutions":[...],"remaining":[...]},
+//	NULL on failure. Free with nexpdf_free_string.
+func (d *Document) ConvertPdfuaJSON(part int32, lang string) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c2 := cstr(lang)
+	defer freeStr(c2)
+	r := C.nexpdf_convert_pdfua_json(d.ptr, C.int32_t(part), c2)
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// ValidatePdfuaPartJSON calls nexpdf_validate_pdfua_part_json.
+// Validates against PDF/UA-1 or PDF/UA-2 (part 1 or 2) whatever the document declares. Same
+//
+//	JSON as nexpdf_validate_pdfua_json. NULL on failure. Free with nexpdf_free_string.
+func (d *Document) ValidatePdfuaPartJSON(part int32) (string, error) {
+	if d.ptr == nil {
+		return "", errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	r := C.nexpdf_validate_pdfua_part_json(d.ptr, C.int32_t(part))
+	runtime.KeepAlive(d)
+	return takeString(r)
+}
+
+// RegisterSubstituteFont calls nexpdf_register_substitute_font.
+// Registers TrueType font data for PDF/A and PDF/UA font substitution (non-embedded fonts with
+//
+//	the same PostScript or family name use it). Returns the PostScript name, or NULL when the
+//	data is not a TrueType font with glyf outlines. Free with nexpdf_free_string.
+func RegisterSubstituteFont(data []byte) (string, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	r := C.nexpdf_register_substitute_font(b0, n0)
+	return takeString(r)
+}
+
+// OpenXLSXWithClock calls nexpdf_open_xlsx_with_clock.
+// Converts an Excel (.xlsx) workbook into a new PDF document; NOW() and TODAY() in formulas
+//
+//	without a cached value return the wall-clock time clock_unix_seconds (seconds from
+//	1970-01-01 00:00, fractions allowed, no time zone applied). NULL on error (module:
+//	conversion).
+func OpenXLSXWithClock(data []byte, clockUnixSeconds float64) (*Document, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	r := C.nexpdf_open_xlsx_with_clock(b0, n0, C.double(clockUnixSeconds))
+	return adopt(r)
+}
+
+// OpenDOCXWithOptionsJSON calls nexpdf_open_docx_with_options_json.
+// Converts a Word (.docx) document into a new PDF document. options_json (NULL or "" =
+//
+//	defaults): {"show_comments": false, "show_revisions": false}. show_comments draws the
+//	comments in balloons in a markup area at the right of each page (the page content scaled
+//	down, as Word prints with markup); comments are always exported as PDF text annotations
+//	anchored at the commented text. show_revisions shows tracked changes as markup (coloured
+//	underlined insertions, struck deletions, change bars) instead of the final document.
+//	NULL on error (module: conversion).
+func OpenDOCXWithOptionsJSON(data []byte, optionsJson string) (*Document, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	c1 := cstr(optionsJson)
+	defer freeStr(c1)
+	r := C.nexpdf_open_docx_with_options_json(b0, n0, c1)
+	return adopt(r)
+}
+
+// XLSXEdit calls nexpdf_xlsx_edit.
+// Sets cells of an Excel (.xlsx) workbook, recalculates every formula and returns the new
+//
+//	workbook; empty on failure (module: conversion). Styles, merged cells, charts and every part
+//	not edited are kept. edits_json: {"sheet": "Budget", "edits": [{"cell": "C2", "value": 6.5},
+//	{"cell": "Summary!B1", "value": "=SUM(Budget!D1:D3)"}, {"cell": "A9", "text": "=as text"},
+//	{"cell": "B3", "value": null}], "ranges": [{"start": "A10", "rows": [["Tea", 2, "=B10*3"]]}],
+//	"recalculate": true, "clock_unix_seconds": 1767225600, "rand_seed": 7} (or just the edits
+//	array). A value is a number, true/false, text (text starting with "=" is a formula) or null
+//	(clears the cell); "formula" and "text" say which explicitly. Shared formulas are expanded
+//	when one of their cells changes; changing a cell inside an array formula other than its first
+//	cell fails. Free with nexpdf_free_bytes.
+func XLSXEdit(data []byte, editsJson string) ([]byte, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	c1 := cstr(editsJson)
+	defer freeStr(c1)
+	r := C.nexpdf_xlsx_edit(b0, n0, c1)
+	return takeBytes(r)
+}
+
+// XLSXCellsJSON calls nexpdf_xlsx_cells_json.
+// The cells of an Excel (.xlsx) workbook: {"sheets": [{"name": "Budget", "cells": [{"cell":
+//
+//	"B2", "row": 2, "col": 1, "type": "number", "value": 3, "formula": "SUM(B1:B1)"}]}]}; type is
+//	number, text, bool or error (value is then the error, such as "#DIV/0!"). options_json (NULL
+//	= all cells, values cached in the file): {"sheet": "Budget", "range": "A1:D20",
+//	"recalculate": false, "clock_unix_seconds": ..., "rand_seed": ...}. NULL on failure (module:
+//	conversion). Free with nexpdf_free_string.
+func XLSXCellsJSON(data []byte, optionsJson string) (string, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	c1 := cstr(optionsJson)
+	defer freeStr(c1)
+	r := C.nexpdf_xlsx_cells_json(b0, n0, c1)
+	return takeString(r)
+}
+
+// DOCXEdit calls nexpdf_docx_edit.
+// Applies text operations to a Word (.docx) document and returns the new document; empty on
+//
+//	failure (module: conversion). ops_json is an array run in order: {"op": "replace", "find":
+//	"{{client}}", "replace": "ACME", "match_case": true, "required": false} (body, headers,
+//	footers and notes, also across runs; the text takes the format where the match starts),
+//	{"op": "set_text", "paragraph": 0, "text": "..."}, {"op": "insert", "after": 3 | "before": 3 |
+//	"at": "start" | "end", "text": "...", "style": "Heading2"} (without style it copies the
+//	neighbouring paragraph's settings), {"op": "delete", "paragraph": 5}. Paragraph indices are
+//	those of nexpdf_docx_paragraphs_json, as the previous operations left them; \n in text is a
+//	line break, \t a tab. Free with nexpdf_free_bytes.
+func DOCXEdit(data []byte, opsJson string) ([]byte, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	c1 := cstr(opsJson)
+	defer freeStr(c1)
+	r := C.nexpdf_docx_edit(b0, n0, c1)
+	return takeBytes(r)
+}
+
+// DOCXParagraphsJSON calls nexpdf_docx_paragraphs_json.
+// The paragraphs of a Word (.docx) document, table cells included: [{"index": 0, "style":
+//
+//	"Title", "text": "...", "in_table": false}]. NULL on failure (module: conversion). Free with
+//	nexpdf_free_string.
+func DOCXParagraphsJSON(data []byte) (string, error) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	b0, n0 := cbytes(data)
+	r := C.nexpdf_docx_paragraphs_json(b0, n0)
+	return takeString(r)
+}
+
+// SetSignatureAppearance calls nexpdf_set_signature_appearance.
+// Shows a picture (a drawn, typed or scanned signature) in the signature field `name`, without
+//
+//	signing it digitally: rgba holds width x height RGBA pixels (transparent pixels stay
+//	transparent), scaled to fit every widget of the field and centred. A later digital signature
+//	into the field replaces it. nexpdf_form_fields_json reports it as "has_appearance". Returns
+//	1, 0 on error (module: forms).
+func (d *Document) SetSignatureAppearance(name string, rgba []byte, width uint32, height uint32) (int32, error) {
+	if d.ptr == nil {
+		return 0, errClosed
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	C.nexpdf_clear_error()
+	c1 := cstrEmpty(name)
+	defer freeStr(c1)
+	b2, n2 := cbytes(rgba)
+	r := C.nexpdf_set_signature_appearance(d.ptr, c1, b2, n2, C.uint32_t(width), C.uint32_t(height))
+	runtime.KeepAlive(d)
+	return checked(r)
 }
